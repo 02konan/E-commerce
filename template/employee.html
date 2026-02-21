@@ -1,13 +1,14 @@
 {% extends 'index.html' %} {% block content %}
 <div id="employees-content" class="content-section">
   <div id="toast-container"></div>
-  <div class="container-fluid p-4">
-            <h2 class="mb-4 text-center p-3 bg-primary text-white rounded shadow-sm w-100">Gestion des Employés</h2>
+  <div class="container-fluid">
+            <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100" style="background-color: #2980b9;">Gestion des Employés</h2>
     <!-- Search and Filter -->
-    <div class="card mb-4">
+    <div class="card mb-4 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-10">
+          <div class="col-md-8">
+            <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
             <input
               id="champrecherche"
               type="text"
@@ -15,48 +16,35 @@
               placeholder="Rechercher un employé..."
             />
           </div>
-          <div class="col-md-2">
-            <select class="form-select">
-              <option selected>Tous les statuts</option>
-              <option>Actif</option>
-              <option>Inactif</option>
-            </select>
+          <div class="col-md-4 d-flex justify-content-end align-items-end gap-2">
+           <button class="btn" style="background-color: #2980b9; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-plus me-2"></i> Ajouter un Client</button>
+           <button class="btn" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-download me-2"></i>Exporter</button>
           </div>
-          <div class="col-md-4">
-      <!-- <button
-        class="btn btn-primary"
-        data-bs-toggle="modal"
-        data-bs-target="#addEmployeeModal"
-      >
-        <i class="fas fa-plus me-2"></i> Ajouter un employé
-      </button> -->
-      <!-- <button
-        class="btn btn btn-outline-success"
-      >
-        <i class="fas fa-file-excel me-2"></i>Exporter excel
-      </button> -->
-    </div>
         </div>
       </div>
     </div>
     <!-- Employees Table -->
-    <div class="card">
+    <div class="card border-0 shadow-sm">
+      <div class="card-header" style="background-color: #2980b9; border: none;">
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-users me-2"></i>Liste des Employés</h5>
+      </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-hover" id="Table">
-            <thead>
+          <table class="table table-hover table-sm" id="Table">
+            <thead style="background-color: #f8f9fa;">
               <tr>
-                <th>Code</th>
-                <th>Nom</th>
-                <th>Date</th>
-                <th>Téléphone</th>
-                <th>Actions</th>
+                <th><i class="fas fa-id-card me-2"></i>Code</th>
+                <th><i class="fas fa-user me-2"></i>Nom</th>
+                <th><i class="fas fa-user-circle me-2"></i>Prenom</th>
+                <th><i class="fas fa-envelope me-2"></i>Email</th>
+                <th><i class="fas fa-phone me-2"></i>Téléphone</th>
+                <th><i class="fas fa-cog me-2"></i>Actions</th>
               </tr>
             </thead>
             <tbody>
               {% for resultat in resultats %}
               <tr>
-                <td>{{resultat.Matricule}}</td>
+                <td><code>{{resultat.Matricule}}</code></td>
                 <td>
                   <div class="d-flex align-items-center">
                     <div class="avatar me-2">
@@ -65,42 +53,30 @@
                         alt="Employee"
                       />
                     </div>
-                    <div>{{resultat.Nom}}</div>
+                    <div><strong>{{resultat.Nom}}</strong></div>
                   </div>
                 </td>
+                <td><strong>{{resultat.Nom}}</strong></td>
                 <td>{{resultat.section}}</td>
-                <td>{{resultat.Telephone}}</td>
+                <td><code>{{resultat.Telephone}}</code></td>
                 <td class="text-nowrap">
-                  <li class="list-inline-item ">
-                    <button
-                      class="btn btn-outline-danger"
-                      type="button"
-                      data-bs-toggle="modal"
-                      data-bs-target="#addEmployeeModal"
-                      data-id="{{ resultat.Matricule }}"
-                      data-nom="{{ resultat.Nom }}"
-                      data-prenom="{{ resultat.Prenom }}"
-                      data-section="{{ resultat.section }}"
-                      data-email="{{ resultat.email }}"
-                      data-telephone="{{ resultat.Telephone }}"
-                      data-Adresse="{{ resultat.Adresse }}"
-                      data-poste="{{ resultat.Poste }}"
-                    >
-                      <i class="fas fa-edit me-2"></i> Modifier
-                    </button>
-                    <!-- <form action="{{ url_for('Programme_Enrollement') }}" method="post" style="width: 100%; display: inline;">
-                      <input type="text" name="uid" value="{{ resultat.ID }}" hidden>
-                      <input type="text" name="user_id" value="{{ resultat.Matricule }}" hidden>
-                      <input type="text" name="name_user" value="{{resultat.Nom}}" hidden>
-                      <input type="number" name="finger_id" value="4" hidden>
-                    <button
-                    class="btn btn-outline-success"
-                      type="submit"
-                    >
-                      <i class="fas fa-fingerprint me-2"></i>Enroler
-                    </button>
-                    </form> -->
-                  </li>
+                  <button
+                    class="btn btn-sm"
+                    style="background-color: #27ae60; color: white;"
+                    type="button"
+                    data-bs-toggle="modal"
+                    data-bs-target="#addEmployeeModal"
+                    data-id="{{ resultat.Matricule }}"
+                    data-nom="{{ resultat.Nom }}"
+                    data-prenom="{{ resultat.Prenom }}"
+                    data-section="{{ resultat.section }}"
+                    data-email="{{ resultat.email }}"
+                    data-telephone="{{ resultat.Telephone }}"
+                    data-Adresse="{{ resultat.Adresse }}"
+                    data-poste="{{ resultat.Poste }}"
+                  >
+                    <i class="fas fa-edit me-1"></i> Modifier
+                  </button>
                 </td>
               </tr>
               {% endfor %}
@@ -124,8 +100,8 @@
 >
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title" id="addEmployeeModalLabel">
+      <div class="modal-header" style="background-color: #2980b9; color: white;">
+        <h5 class="modal-title text-white" id="addEmployeeModalLabel">
           Ajouter un nouvel employé
         </h5>
         <button
@@ -201,11 +177,12 @@
             <label for="address" class="form-label">Adresse</label>
             <textarea class="form-control" name="address" rows="2"></textarea>
           </div>
-          <input type="submit" value="Enregistrer" class="btn btn-primary" />
+          <input type="submit" value="Enregistrer" class="btn" style="background-color: #2980b9; color: white;" />
           <input
             type="reset"
             value="Annuler"
-            class="btn btn-secondary"
+            class="btn" 
+            style="background-color: #95a5a6; color: white;"
             data-bs-dismiss="modal"
           />
         </form>

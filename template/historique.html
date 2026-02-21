@@ -2,14 +2,15 @@
 <div id="attendance-content" class="content-section">
   <div class="container-fluid p-4">
     <h2
-      class="mb-4 text-center p-3 bg-primary text-white rounded shadow-sm w-100"
+      class="mb-4 text-center p-3 text-white rounded shadow-sm w-100"
+      style="background-color: #2980b9;"
     >
       Historique Des Pointages
     </h2>
-    <div class="card mb-4">
+    <div class="card mb-4 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-8">
+          <div class="col-md-12">
             <label class="form-label">Recherche:</label>
             <input
               id="champrecherche"
@@ -19,32 +20,23 @@
             />
           </div>
           <div class="col-md-4">
-           <label class="form-label">Section:</label>
-            <select class="form-select" id="section">
-              <option value="toutes" selected>Toutes les section</option>
-              {% for section in sections %}
-              <option value="{{ section.Nom }}">{{ section.Nom }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="col-md-4">
     </div>
         </div>
       </div>
     </div>
-    <div class="card mb-4">
+    <div class="card mb-4 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
           <div class="col-md-4">
-            <label class="form-label">Date de début</label>
+            <label class="form-label"><i class="fas fa-calendar me-2"></i>Date de début</label>
             <input type="date" class="form-control" id="date-debut" />
           </div>
           <div class="col-md-4">
-            <label class="form-label">Date de fin</label>
+            <label class="form-label"><i class="fas fa-calendar me-2"></i>Date de fin</label>
             <input type="date" class="form-control" id="date-fin" />
           </div>
           <div class="col-md-4">
-            <label class="form-label">Statut</label>
+            <label class="form-label"><i class="fas fa-filter me-2"></i>Statut</label>
             <select class="form-select" id="statut">
               <option value="tous" selected>Tous les statuts</option>
               <option value="Arrivée enregistrée">Arrivée enregistrée</option>
@@ -54,30 +46,39 @@
         </div>
       </div>
     </div>
-<div class="card">
+<div class="card border-0 shadow-sm">
+      <div class="card-header" style="background-color: #2980b9; border: none;">
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-history me-2"></i>Tous les pointages</h5>
+      </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table table-hover" id="Table">
-            <thead>
+          <table class="table table-hover table-sm" id="Table">
+            <thead style="background-color: #f8f9fa;">
             <tr>
-                <th>Nom</th>
-                <th>Date</th>
-                <th>Heure</th>
-                <th>Statut</th>
-                <th>Section</th>
-                <th>Action</th>
+                <th><i class="fas fa-user me-2"></i>Nom</th>
+                <th><i class="fas fa-calendar me-2"></i>Date</th>
+                <th><i class="fas fa-clock me-2"></i>Heure</th>
+                <th><i class="fas fa-check-circle me-2"></i>Statut</th>
+                <th><i class="fas fa-building me-2"></i>Section</th>
+                <th><i class="fas fa-cog me-2"></i>Action</th>
             </tr>
             </thead>
             <tbody id="dashboard_recent_activity_list">
             {% for activite in historique %}
             <tr>
-                <td>{{ activite.nom }}</td>
-                <td class="">{{ activite.date_pointage}}</td>
-                <td>{{activite.heure_pointage}}</td>
-                <td class="text-{{ 'success'if activite.status=='Arrivée enregistrée' else 'danger' }}">{{ activite.status }}</td>
-                <td class="text-primary">{{ activite.section }}</td>
+                <td><strong>{{ activite.nom }}</strong></td>
+                <td>{{ activite.date_pointage}}</td>
+                <td><code>{{activite.heure_pointage}}</code></td>
                 <td>
-                    <a href="/employe/{{ activite.employe_id }}" class="btn btn-sm btn-info text-white">Voire<span><i class="fa fa-arrow-right-short"></i></span></a>
+                  {% if activite.status=='Arrivée enregistrée' %}
+                    <span class="badge" style="background-color: #27ae60;"><i class="fas fa-arrow-down me-1"></i>{{ activite.status }}</span>
+                  {% else %}
+                    <span class="badge" style="background-color: #e74c3c;"><i class="fas fa-arrow-up me-1"></i>{{ activite.status }}</span>
+                  {% endif %}
+                </td>
+                <td><span style="color: #2980b9; font-weight: 500;">{{ activite.section }}</span></td>
+                <td>
+                    <a href="/employe/{{ activite.employe_id }}" class="btn btn-sm" style="background-color: #3498db; color: white;"><i class="fas fa-eye me-1"></i>Voir</a>
                 </td>
             </tr>
             {% endfor %}

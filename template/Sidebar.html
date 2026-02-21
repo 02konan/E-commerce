@@ -17,21 +17,21 @@
     <li class="{% if active_page == 'employee' %}active{% endif %}">
       <form action="{{ url_for('intf_employee') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-users"></i>Employee
-        </button>
-      </form>
-    </li>
-    <li class="{% if active_page == 'pointage' %}active{% endif %}">
-      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
-        <button type="submit" class="sidebar-btn">
-          <i class="fas fa-clock"></i>Historique Pointage
+          <i class="fas fa-users"></i>Clients
         </button>
       </form>
     </li>
     <li class="{% if active_page == 'presence' %}active{% endif %}">
       <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-check-circle"></i>Pointage Valide
+          <i class="fas fa-home"></i>Propriétés
+        </button>
+      </form>
+    </li>
+    <li class="{% if active_page == 'pointage' %}active{% endif %}">
+      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
+        <button type="submit" class="sidebar-btn">
+          <i class="fas fa-clock"></i>Historique
         </button>
       </form>
     </li>
@@ -98,45 +98,45 @@
     <li class="{% if active_page == 'employee' %}active{% endif %}">
       <form action="{{ url_for('intf_employee') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-users"></i> Employee
-        </button>
-      </form>
-    </li>
-    <li class="{% if active_page == 'pointage' %}active{% endif %}">
-      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
-        <button type="submit" class="sidebar-btn">
-          <i class="fas fa-clock"></i>Historique Pointage
+          <i class="fas fa-users"></i>Clients
         </button>
       </form>
     </li>
     <li class="{% if active_page == 'presence' %}active{% endif %}">
       <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-check-circle"></i>Pointage Valide
+          <i class="fas fa-home"></i>Propriétés
         </button>
       </form>
     </li>
     <li class="{% if active_page == 'pointage_invalie' %}active{% endif %}">
       <form action="{{ url_for('intf_pointage_invalie') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-times-circle"></i>Pointage Invalide
+          <i class="fas fa-chart-bar"></i>Ventes
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'rapports' %}active{% endif %}">
+    <li class="{% if active_page == 'pointage' %}active{% endif %}">
+      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
+        <button type="submit" class="sidebar-btn">
+          <i class="fas fa-clock"></i>Historique
+        </button>
+      </form>
+    </li>
+    <!--<li class="{% if active_page == 'rapports' %}active{% endif %}">
       <form action="{{ url_for('intf_rapports') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-chart-bar"></i> Rapports
         </button>
       </form>
-    </li>
-    <li class="{% if active_page == 'appareils' %}active{% endif %}">
+    </li>-->
+    <!--<li class="{% if active_page == 'appareils' %}active{% endif %}">
       <form action="{{ url_for('intf_appareils') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-fingerprint"></i>Pointeuse Connecter
         </button>
       </form>
-    </li>
+    </li>-->
     <li class="{% if active_page == 'utilisateurs' %}active{% endif %}">
       <form action="{{ url_for('lister_utilisateurs') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
@@ -144,13 +144,13 @@
         </button>
       </form>
     </li>
-    <!-- <li class="{% if active_page == 'parametres' %}active{% endif %}">
+    <!--<li class="{% if active_page == 'parametres' %}active{% endif %}">
       <form action="{{ url_for('intf_Parametres') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-cog"></i> Paramètres
         </button>
       </form>
-    </li> -->
+    </li>-->
   </ul>
   <div class="sidebar-footer">
     <form action="/logout" method="get" style="width:100%;">

@@ -1,6 +1,6 @@
 /* Variables */
 :root {
-    --primary-color: #4361ee;
+    --primary-color: #1f618d;
     --primary-color-light: #eef2ff;
     --secondary-color: #3f37c9;
     --success-color: #4caf50;
@@ -18,7 +18,7 @@
   /* General Styles */
   body {
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f5f7fb;
+    background-color: #f4f4f5;
     color: #333;
   }
   #toast-container {

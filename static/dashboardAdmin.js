@@ -1,77 +1,36 @@
 async function loadDashboardData() {
     try {
-        const response = await fetch('/api/dashboard_admin');
-        
-        if (!response.ok) {
-            throw new Error('Erreur lors du chargement des données');
-        }
-        
+        const response = await fetch('/api/realestate/dashboard');
+
+        if (!response.ok) throw new Error('Erreur lors du chargement des données');
+
         const result = await response.json();
-        
-        if (!result.success) {
-            throw new Error(result.error || 'Erreur inconnue');
-        }
-        
-        // Mise à jour des statistiques
+        if (!result.success) throw new Error(result.error || 'Erreur inconnue');
+
+        // Mise à jour des statistiques immobilières
         updateStatistics(result);
-        
-        // Mise à jour de l'activité récente
-        updateRecentActivity(result.activite_recentes);
-        
-        // Mise à jour des graphiques
-        updateCharts(result);
-        
+        // Liste des transactions récentes
+        updateRecentTransactions(result.recent_transactions);
+        // Tableau des propriétés
+        updatePropertiesTable(result.properties);
+        // Graphiques (revenus)
+        updateRevenueChart(result.monthly_labels, result.monthly_values);
+
     } catch (error) {
         console.error('Erreur:', error);
-        showErrorNotification('Impossible de charger les données du dashboard');
+        showErrorNotification('Impossible de charger les données du dashboard immobilier');
     }
 }
 
 // Fonction pour mettre à jour les statistiques
 function updateStatistics(data) {
-    const totalEmployes = data.total_employes || 0;
-    
-    // Statistiques du jour
-    const totalPresents = data.total_presents || 0;
-    const totalAbsents = data.total_absents || 0;
-    const totalRetard = data.total_retard || 0;
-    
-    // Statistiques du mois
-    const employesActifsMois = data.employes_actifs_mois || 0;
-    const joursTravillesMois = data.jours_travailles_mois || 0;
-    const employesRetardMois = data.employes_retard_mois || 0;
-    const absencesMois = data.jours_travailles_mois;
-    
-    // Mise à jour des compteurs du jour
-    animateCounter('dash_presents-count', totalPresents);
-    animateCounter('dash_absents-count', totalAbsents);
-    animateCounter('dash_retard-count', totalRetard);
-    animateCounter('dash_total-eleves', totalEmployes);
-    
-    // Mise à jour des compteurs du mois
-    animateCounter('dash_presence-mois-count', employesActifsMois);
-    animateCounter('dash_absence-mois-count', absencesMois >= 0 ? absencesMois : 0);
-    animateCounter('dash_retard-mois-count', employesRetardMois);
-    
-    // Mise à jour des barres de progression (aujourd'hui)
-    const presentPercentage = totalEmployes > 0 ? (totalPresents / totalEmployes) * 100 : 0;
-    const absentPercentage = totalEmployes > 0 ? (totalAbsents / totalEmployes) * 100 : 0;
-    const retardPercentage = totalEmployes > 0 ? (totalRetard / totalEmployes) * 100 : 0;
-    
-    updateProgressBar('dash_bar-present', presentPercentage);
-    updateProgressBar('dash_bar-absent', absentPercentage);
-    updateProgressBar('dash_bar-retard', retardPercentage);
-    updateProgressBar('dash_total-eleves-bar', 100);
-    
-    // Mise à jour des barres de progression (mois)
-    const maxPresencesMois = joursTravillesMois * totalEmployes;
-    const presenceMoisPercentage = maxPresencesMois > 0 ? (employesActifsMois / maxPresencesMois) * 100 : 0;
-    const absenceMoisPercentage = maxPresencesMois > 0 ? (absencesMois / maxPresencesMois) * 100 : 0;
-    const retardMoisPercentage = maxPresencesMois > 0 ? (employesRetardMois / maxPresencesMois) * 100 : 0;
-    
-    updateProgressBar('dash_bar-presence-mois', presenceMoisPercentage);
-    updateProgressBar('dash_bar-absence-mois', absenceMoisPercentage);
-    updateProgressBar('dash_bar-retard-mois', retardMoisPercentage);
+    animateCounter('dash_properties-count', data.properties_count || 0);
+    animateCounter('dash_tenants-count', data.tenants_count || 0);
+    animateCounter('dash_monthly-income', data.monthly_income || 0);
+
+    const occupancy = typeof data.occupancy_rate === 'number' ? data.occupancy_rate : 0;
+    document.getElementById('dash_occupancy-rate').textContent = `${occupancy}%`;
+    updateProgressBar('dash_bar-occupancy', occupancy);
 }
 
 // Fonction pour animer les compteurs
@@ -111,14 +70,13 @@ function updateProgressBar(elementId, percentage) {
 }
 
 // Fonction pour mettre à jour l'activité récente
-function updateRecentActivity(activities) {
-    const activityList = document.getElementById('dash_recent-activity-list');
-    if (!activityList) return;
-    
-    activityList.innerHTML = '';
-    
-    if (!activities || activities.length === 0) {
-        activityList.innerHTML = `
+function updateRecentTransactions(transactions) {
+    const list = document.getElementById('dash_recent-transactions-list');
+    if (!list) return;
+    list.innerHTML = '';
+
+    if (!transactions || transactions.length === 0) {
+        list.innerHTML = `
             <li class="list-group-item text-center text-muted py-4">
                 <i class="fas fa-inbox fa-2x mb-2"></i>
                 <p class="mb-0">Aucune activité récente</p>
@@ -126,198 +84,67 @@ function updateRecentActivity(activities) {
         `;
         return;
     }
-    
-    activities.forEach(activity => {
-        const li = document.createElement('li');
-        li.className = 'list-group-item';
-        
-        let icon = 'fa-circle';
-        let iconColor = 'text-secondary';
-        let statusBadgeClass = 'bg-secondary';
-        
-        const status = activity.status;
 
-        
-        if (status.includes('Arrivée enregistrée')) {
-            icon = 'fa-check-circle';
-            iconColor = 'text-success';
-            statusBadgeClass = 'bg-success';
-        }else{
-            icon = 'fa-times-circle';
-            iconColor = 'text-danger';
-            statusBadgeClass = 'bg-danger';
-        } 
-        
-        let dateFormatee = '';
-        let heureFormatee = '';
-        if (activity.date_pointage) {
-            const date = new Date(activity.date_pointage);
-            dateFormatee = date.toLocaleDateString('fr-FR', { day: '2-digit', month: 'short' });
-            heureFormatee = date.toLocaleTimeString('fr-FR', { hour: '2-digit', minute: '2-digit' });
-        }
-        
+    transactions.forEach(tx => {
+        const li = document.createElement('li');
+        li.className = 'list-group-item d-flex justify-content-between align-items-center';
         li.innerHTML = `
-            <div class="d-flex align-items-start">
-                <div class="me-3">
-                    <i class="fas ${icon} ${iconColor} fa-lg"></i>
-                </div>
-                <div class="flex-grow-1">
-                    <div class="d-flex justify-content-between align-items-start">
-                        <div>
-                            <strong>${activity.nom || 'Employé inconnu'}</strong>
-                            <p class="mb-1 text-muted small">
-                                <span class="badge ${statusBadgeClass}">${activity.status || 'Non défini'}</span>
-                            </p>
-                        </div>
-                        <div class="text-end">
-                            <small class="text-muted d-block">${dateFormatee}</small>
-                            <small class="text-muted">${heureFormatee}</small>
-                            <p class="mb-1 text-muted small">
-                                <i class="fas fa-building me-1"></i>${activity.section || 'Section inconnue'}
-                            </p>
-                        </div>
-                    </div>
-                </div>
+            <div>
+                <strong>${tx.title || tx.type || 'Transaction'}</strong>
+                <div class="small text-muted">${tx.date || ''}</div>
+            </div>
+            <div class="text-end">
+                <div>${tx.amount ? tx.amount + 'fr' : ''}</div>
+                <div class="small text-muted">${tx.description || ''}</div>
             </div>
         `;
-        
-        activityList.appendChild(li);
+        list.appendChild(li);
+    });
+}
+
+function updatePropertiesTable(properties) {
+    const tbody = document.querySelector('#dash_properties-table tbody');
+    if (!tbody) return;
+    tbody.innerHTML = '';
+
+    if (!properties || properties.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="text-center text-muted py-4">Aucune propriété trouvée</td></tr>';
+        return;
+    }
+
+    properties.forEach(p => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+            <td>${p.id || ''}</td>
+            <td>${p.address || ''}</td>
+            <td>${p.type || ''}</td>
+            <td>${p.surface || ''}</td>
+            <td>${p.status || ''}</td>
+            <td>${p.rent ? p.rent + ' €' : ''}</td>
+        `;
+        tbody.appendChild(tr);
     });
 }
 
 // Variables pour les graphiques
-let attendanceChart = null;
-let attendancePieChart = null;
+let revenueChart = null;
 
-// Fonction pour mettre à jour les graphiques
-function updateCharts(data) {
-    updateAttendanceLineChart(data);
-    updateAttendancePieChart(data);
-}
-
-// Graphique en ligne - Tendance de présence
-function updateAttendanceLineChart(data) {
-    const ctx = document.getElementById('dash_attendanceChart');
+function updateRevenueChart(labels = [], values = []) {
+    const ctx = document.getElementById('dash_revenueChart');
     if (!ctx) return;
+    if (revenueChart) revenueChart.destroy();
 
-    if (attendanceChart) {
-        attendanceChart.destroy();
-    }
-
-    // Utiliser les labels et les données envoyées par Flask
-    const labels =['Lun', 'Mar', 'Mer', 'Jeu', 'Ven', 'Sam'];
-    const chartjs_Presents = data.chartjs_Presents || [];
-    const chartjs_absents = data.chartjs_absents || [];
-    const chartjs_retard = data.chartjs_retard || [];
-
-    attendanceChart = new Chart(ctx, {
-        type: 'line',
+    revenueChart = new Chart(ctx, {
+        type: 'bar',
         data: {
             labels: labels,
-            datasets: [
-                {
-                    label: 'Présents',
-                    data: chartjs_Presents,
-                    borderColor: '#0d6efd',
-                    backgroundColor: 'rgba(13, 110, 253, 0.1)',
-                    tension: 0.4,
-                    fill: true
-                },
-                {
-                    label: 'Absents',
-                    data: chartjs_absents,
-                    borderColor: '#dc3545',
-                    backgroundColor: 'rgba(220, 53, 69, 0.1)',
-                    tension: 0.4,
-                    fill: true
-                },
-                {
-                    label: 'Retards',
-                    data: chartjs_retard,
-                    borderColor: '#ffc107',
-                    backgroundColor: 'rgba(255, 193, 7, 0.1)',
-                    tension: 0.4,
-                    fill: true
-                }
-            ]
-        },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: { position: 'top' },
-                tooltip: {
-                    mode: 'index',
-                    intersect: false,
-                    callbacks: {
-                        label: ctx => `${ctx.dataset.label}: ${ctx.parsed.y} employés`
-                    }
-                }
-            },
-            scales: { y: { beginAtZero: true, ticks: { stepSize: 1 } } }
-        }
-    });
-}
-
-// Fonction auxiliaire pour générer des données de tendance
-function generateTrendData(currentValue, days) {
-    const data = [];
-    const variance = Math.max(2, Math.floor(currentValue * 0.15));
-    
-    for (let i = 0; i < days - 1; i++) {
-        const randomVariance = Math.floor(Math.random() * variance * 2) - variance;
-        data.push(Math.max(0, currentValue + randomVariance));
-    }
-    data.push(currentValue);
-    
-    return data;
-}
-
-// Graphique circulaire - Répartition des présences
-function updateAttendancePieChart(data) {
-    const ctx = document.getElementById('dash_attendancePieChart');
-    if (!ctx) return;
-    
-    if (attendancePieChart) {
-        attendancePieChart.destroy();
-    }
-    
-    const totalPresents = data.total_presents || 0;
-    const totalAbsents = data.total_absents || 0;
-    const totalRetard = data.total_retard || 0;
-    
-    attendancePieChart = new Chart(ctx, {
-        type: 'doughnut',
-        data: {
-            labels: ['Présents', 'Absents', 'Retards'],
             datasets: [{
-                data: [totalPresents, totalAbsents, totalRetard],
-                backgroundColor: ['#0d6efd','#dc3545','#ffc107'],
-                borderWidth: 2,
-                borderColor: '#fff'
+                label: 'Revenu',
+                data: values,
+                backgroundColor: 'rgba(13,110,253,0.7)'
             }]
         },
-        options: {
-            responsive: true,
-            maintainAspectRatio: false,
-            plugins: {
-                legend: {
-                    position: 'bottom',
-                    labels: { padding: 15, font: { size: 12 } }
-                },
-                tooltip: {
-                    callbacks: {
-                        label: function(context) {
-                            const label = context.label || '';
-                            const value = context.parsed || 0;
-                            const total = context.dataset.data.reduce((a, b) => a + b, 0);
-                            const percentage = total > 0 ? ((value / total) * 100).toFixed(1) : 0;
-                            return `${label}: ${value} employés (${percentage}%)`;
-                        }
-                    }
-                }
-            }
-        }
+        options: { responsive: true, maintainAspectRatio: false }
     });
 }
 

@@ -293,7 +293,7 @@ def intf_historique():
     for activite in activite_recentes:
         activites_formatees.append({
             "nom": activite[0],
-            "date_pointage": activite[1].strftime("%d-%m-%Y") if activite[1] else None,
+            "date_pointage": activite[1].strftime("%d/%m/%Y") if activite[1] else None,
             "heure_pointage": activite[2],
             "status": activite[3],
             "section": activite[4]
@@ -500,7 +500,6 @@ def api_fiche_presence():
                 "auteur": username,
                 "date": datetime.now().strftime("%Y-%m-%d %H:%M")
             }), 200
-        flash("Erreur lors de la génération du PDF", "danger")
         return jsonify({'success': False, 'error': 'Erreur lors de la génération du PDF'}), 500
 
     except Exception as e:
@@ -732,6 +731,40 @@ def logout():
 @app.route('/api/emploi_du_temps', methods=['GET'])
 def api_eduflow():
     return api_programme()
+
+
+@app.route('/api/realestate/dashboard', methods=['GET'])
+@login_required
+def api_realestate_dashboard():
+    """Retourne des métriques de démonstration pour le dashboard immobilier.
+    Remplacer par des requêtes réelles vers la base de données si disponible.
+    """
+    try:
+        # Exemple de données (mock). Adapter ici pour récupérer les vraies données.
+        data = {
+            "success": True,
+            "properties_count": 12,
+            "occupancy_rate": 76,
+            "tenants_count": 9,  
+            "monthly_income": 12450,
+            "monthly_labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            "monthly_values": [1000, 1200, 1500, 2000, 1800, 2950],
+            "recent_transactions": [
+                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
+                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120},
+                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
+                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120}
+            ],
+            "properties": [
+                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
+                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
+            ]
+        }
+        return jsonify(data), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
 if __name__ == '__main__':
     # recuperation = threading.Thread(target=recuperation_emprientes)
