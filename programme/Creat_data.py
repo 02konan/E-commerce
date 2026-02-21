@@ -1,5 +1,6 @@
 from programme.base_donnee import connexion
 import pymysql
+
 def creat_rapports(fichier, utilisateur,id_utilisateur,type):
     try:
         with connexion() as conn:
@@ -38,19 +39,8 @@ def creat_data_employee(idEmploye,telephone, address, email, poste,date, section
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
-def creat_data_pointeuse(pointeuseN, pointeuseM, pointeuseP, Adresseip,pointeuseSerie, pointeuseType):
-    try:
-        with connexion() as conn:
-            with conn.cursor() as curseur:
-                sql = """
-                INSERT INTO pointeuse (`NomPointeuse`, `Model`, `Emplacement`, `AdresseIP`,`Serie`, `Type`)
-                VALUES (%s, %s, %s, %s, %s, %s)
-                """
-                curseur.execute(sql, (pointeuseN, pointeuseM, pointeuseP, Adresseip,pointeuseSerie, pointeuseType))
-                print(curseur.rowcount, "enregistrement(s) inséré(s) avec succès.")
-            conn.commit()
-    except pymysql.MySQLError as e:
-        print(f"Erreur MySQL : {e}")
+  
+
 def cret_User(Nom, Email, password, role, IDsection):
     try:
         with connexion() as conn:
