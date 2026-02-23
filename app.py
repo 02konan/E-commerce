@@ -1,12 +1,14 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.Creat_data import creat_data_employee,creat_rapports,cret_User
-from programme.read_data import verification_utilisateur
+from programme.read_data import liste_client
+from programme.Creat_data import Creat_Client,creat_rapports,cret_User
+from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
 import threading
 from functools import wraps
 import os
+import random
 
 app = Flask(__name__, static_folder='static', template_folder='template')
 app.secret_key = '&é1234azerty'
@@ -55,7 +57,7 @@ def login():
         username = request.form['username']
         password = request.form['password']
 
-        utilisateur = verification_utilisateur(username, password)
+        utilisateur = Authentification(username, password)
         if utilisateur:
             session.clear()
             session.permanent = True
@@ -63,7 +65,7 @@ def login():
             session['username'] = username
             session['identifiant'] = utilisateur['identifiants']
             session['role'] = utilisateur['nom_roles']
-            session['section'] = utilisateur['id_section']
+            session['agences'] = utilisateur['code_agences']
 
             if utilisateur['nom_roles'].lower() == 'superadmin':
                 return redirect(url_for('index'))
@@ -162,32 +164,46 @@ def dashboard_admin():
 def intf_historique():
     return render_template('historique.html', active_page='pointage')
 
-@app.route('/employee')
+@app.route('/Client')
 @login_required
-def intf_employee():
-    return render_template('employee.html', active_page='employee')
+def page_Client():
+    try:
+        agences = session.get('agences')
+        data = liste_client(agences)
+        table = []
+        for d in data:
+            if not d:
+                continue
+            information = {
+                "Nom": d[0] if len(d) > 0 else "",
+                "Prenom": d[1] if len(d) > 1 else "",
+                "Code": d[2] if len(d) > 2 else "",
+                "Email": d[3] if len(d) > 3 else "",
+                "telephone": d[4] if len(d) > 4 else "",
+                "adresse": d[5] if len(d) > 5 else ""
+            }
+            table.append(information)
+    except Exception as e:
+        flash(f"Erreur lors du chargement des clients: {str(e)}", "danger")
+        table = []
 
-@app.route('/employee', methods=['POST'])
+    return render_template('Clients.html', active_page='Client', valeurs=table)
+
+@app.route('/Client', methods=['POST'])
 def enregistrement():
+    Nom=request.form['Nom']
+    Prenom=request.form['Prenom']
     telephone = request.form['telephone']
     email = request.form['email']
-    date = request.form['joinDate']
-    poste = request.form['position']
-    address = request.form['address']
-    section = request.form['section']
-    idEmploye = request.form['idEmploye']
-    # photo = request.files.get('image')
-    role_id=3
+    date = request.form['Date']
+    adresse = request.form['Adresse']
+    agences=session['agences']
+    valeurrandom=random.randint(1000, 9999)
+    code_client=f"Cli-{agences}-{valeurrandom}"
     
-    # chemin = None
-    # if photo and photo.filename != '':
-    #     chemin = os.path.join('uploads', secure_filename(photo.filename))
-    #     os.makedirs(os.path.dirname(chemin), exist_ok=True)
-    #     photo.save(chemin)
-
-    creat_data_employee(idEmploye, telephone, address, email, poste, date, section,role_id)
-    flash("Employé enregistré avec succès !", "success")
-    return redirect(url_for('intf_employee'))
+    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse, email, date)
+    flash("Client enregistré avec succès !", "success")
+    return redirect(url_for('page_Client'))
 
 @app.route('/presence')
 @login_required
@@ -222,26 +238,26 @@ def supprimer_rapport(nom):
         return jsonify({"success": True})
     return jsonify({"error": "Fichier introuvable"}), 404
 
-@app.route('/api/liste_rapports')
-def liste_rapports():
-    uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
-    uploads_list = sorted(os.listdir(uploads_dir), reverse=True)
-    # base_list = read_raports(session['username'])
-    # fichiers_base = {os.path.basename(row[0]) for row in base_list} if base_list else set()
-    # uploads_list = [f for f in uploads_list if f in fichiers_base]
-    # fichiers = []
-    # for nom in uploads_list:
-    #     if nom.endswith(".pdf"):
-    #         type_rapport = "Présence" if "presence" in nom.lower() else "Absence"
-    #         fichiers.append({
-    #             "nom": nom,
-    #             "type": type_rapport,
-    #             "auteur": session['username'],
-    #             "date": datetime.fromtimestamp(
-    #                 os.path.getctime(os.path.join(uploads_dir, nom))
-    #             ).strftime("%d-%m-%Y %H:%M")
-    #         })
-    # return jsonify(fichiers)
+# @app.route('/api/liste_rapports')
+# def liste_rapports():
+#     uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
+#     uploads_list = sorted(os.listdir(uploads_dir), reverse=True)
+#     # base_list = read_raports(session['username'])
+#     # fichiers_base = {os.path.basename(row[0]) for row in base_list} if base_list else set()
+#     # uploads_list = [f for f in uploads_list if f in fichiers_base]
+#     # fichiers = []
+#     # for nom in uploads_list:
+#     #     if nom.endswith(".pdf"):
+#     #         type_rapport = "Présence" if "presence" in nom.lower() else "Absence"
+#     #         fichiers.append({
+#     #             "nom": nom,
+#     #             "type": type_rapport,
+#     #             "auteur": session['username'],
+#     #             "date": datetime.fromtimestamp(
+#     #                 os.path.getctime(os.path.join(uploads_dir, nom))
+#     #             ).strftime("%d-%m-%Y %H:%M")
+#     #         })
+#     # return jsonify(fichiers)
 
 @app.route('/rapports')
 @login_required

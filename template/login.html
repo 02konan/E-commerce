@@ -52,36 +52,6 @@
               Connexion
             </button>
           </form>
-          <form id="profForm" style="display: none;" action="{{ url_for('login_prof') }}" method="POST">
-            <div class="mb-3">
-              <label for="username1" class="form-label">Nom d'utilisateur</label>
-              <input
-                type="text"
-                class="form-control"
-                name="username1"
-                required
-              />
-            </div>
-            <div class="mb-3">
-              <label for="code" class="form-label">Code utilisateur</label>
-              <input
-                type="password"
-                class="form-control"
-                name="code"
-                required
-              />
-            </div>
-            <div class="mb-3 form-check">
-              <input type="checkbox" class="form-check-input" name="remember" />
-              <label class="form-check-label" for="remember"
-                >Se souvenir de moi</label
-              >
-            </div>
-            <button type="submit" class="btn btn-primary w-100 py-2">
-              Connexion
-            </button>
-          </form>
-          <a class="underline color-danger" id="prof" href="">Compte Professeur</a>
         </div>
       </div>
     </div>

@@ -120,7 +120,7 @@ function updatePropertiesTable(properties) {
             <td>${p.type || ''}</td>
             <td>${p.surface || ''}</td>
             <td>${p.status || ''}</td>
-            <td>${p.rent ? p.rent + ' €' : ''}</td>
+            <td>${p.rent ? p.rent + 'franc' : ''}</td>
         `;
         tbody.appendChild(tr);
     });

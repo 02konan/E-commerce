@@ -1,5 +1,5 @@
 <!-- Sidebar -->
-{% if session['role']|lower == 'admin'%}
+<!-- {% if session['role']|lower == 'admin'%}
 <div class="sidebar">
   <div class="sidebar-header">
     <i class="fas fa-fingerprint"></i>
@@ -70,7 +70,7 @@
         </button>
       </form>
     </li> -->
-  </ul>
+  <!-- </ul>
   <div class="sidebar-footer">
     <form action="/logout" method="get" style="width:100%;">
       <button type="submit" class="btn btn-sm btn-outline-light w-100">
@@ -79,8 +79,8 @@
     </form>
   </div>
 </div>
-{% endif %}
-{% if session['role']|lower == 'superadmin'%}
+{% endif %} -->
+{% if session['role']|lower == 'superadmin' %}
 <div class="sidebar">
   <div class="sidebar-header">
     <i class="fas fa-fingerprint"></i>
@@ -88,6 +88,8 @@
   </div>
 
   <ul class="sidebar-menu">
+    <!-- Section 1: Général -->
+    <li class="sidebar-section-title">Général</li>
     <li class="{% if active_page == 'index' %}active{% endif %}">
       <form action="{{ url_for('index') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
@@ -95,63 +97,79 @@
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'employee' %}active{% endif %}">
-      <form action="{{ url_for('intf_employee') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == 'pointage' %}active{% endif %}">
+      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-users"></i>Clients
+          <i class="fas fa-clock"></i> Historique
+        </button>
+      </form>
+    </li>
+
+    <!-- Section 2: Gestion Fonciere -->
+    <li class="sidebar-section-title"><i class="fas fa-city me-2"></i>Gestion Fonciere</li>
+    <li class="{% if active_page == 'presence' %}active{% endif %}">
+      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+        <button type="submit" class="sidebar-btn">
+          <i class="fas fa-map-marker-alt"></i> Localité
         </button>
       </form>
     </li>
     <li class="{% if active_page == 'presence' %}active{% endif %}">
       <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-home"></i>Propriétés
+          <i class="fas fa-home"></i> Lotissement
+        </button>
+      </form>
+    </li>
+    <li class="{% if active_page == 'presence' %}active{% endif %}">
+      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+        <button type="submit" class="sidebar-btn">
+          <i class="fas fa-th-large"></i> Îlot
+        </button>
+      </form>
+    </li>
+    <li class="{% if active_page == 'presence' %}active{% endif %}">
+      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+        <button type="submit" class="sidebar-btn">
+          <i class="fas fa-th"></i> Lots
+        </button>
+      </form>
+    </li>
+    <!-- Section 3: Gestion Commerciale -->
+    <li class="sidebar-section-title"><i class="fas fa-briefcase me-2"></i>Gestion Commerciale</li>
+    <li class="{% if active_page == 'Client' %}active{% endif %}">
+      <form action="{{ url_for('page_Client') }}" method="get" style="width:100%;">
+        <button type="submit" class="sidebar-btn">
+          <i class="fas fa-users"></i> Clients
         </button>
       </form>
     </li>
     <li class="{% if active_page == 'pointage_invalie' %}active{% endif %}">
       <form action="{{ url_for('intf_pointage_invalie') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-chart-bar"></i>Ventes
+          <i class="fas fa-shopping-cart"></i> Ventes
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'pointage' %}active{% endif %}">
-      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
-        <button type="submit" class="sidebar-btn">
-          <i class="fas fa-clock"></i>Historique
-        </button>
-      </form>
-    </li>
-    <!--<li class="{% if active_page == 'rapports' %}active{% endif %}">
-      <form action="{{ url_for('intf_rapports') }}" method="get" style="width:100%;">
-        <button type="submit" class="sidebar-btn">
-          <i class="fas fa-chart-bar"></i> Rapports
-        </button>
-      </form>
-    </li>-->
-    <!--<li class="{% if active_page == 'appareils' %}active{% endif %}">
-      <form action="{{ url_for('intf_appareils') }}" method="get" style="width:100%;">
-        <button type="submit" class="sidebar-btn">
-          <i class="fas fa-fingerprint"></i>Pointeuse Connecter
-        </button>
-      </form>
-    </li>-->
+
+    <!-- Section 4: Administration -->
+    <li class="sidebar-section-title"><i class="fas fa-cogs me-2"></i>Administration</li>
     <li class="{% if active_page == 'utilisateurs' %}active{% endif %}">
       <form action="{{ url_for('lister_utilisateurs') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-user-plus"></i> Utilisateur
+          <i class="fas fa-users-cog"></i> Utilisateurs
         </button>
       </form>
     </li>
-    <!--<li class="{% if active_page == 'parametres' %}active{% endif %}">
-      <form action="{{ url_for('intf_Parametres') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == 'rapports' %}active{% endif %}">
+      <form action="{{ url_for('intf_rapports') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-cog"></i> Paramètres
+          <i class="fas fa-file-alt"></i> Rapports
         </button>
       </form>
-    </li>-->
+    </li>
   </ul>
+
   <div class="sidebar-footer">
     <form action="/logout" method="get" style="width:100%;">
       <button type="submit" class="btn btn-sm btn-outline-light w-100">
@@ -161,7 +179,7 @@
   </div>
 </div>
 {% endif %}
-{% if session['role']|lower == 'professeur' %}
+<!-- {% if session['role']|lower == 'professeur' %}
 <div class="sidebar">
   <div class="sidebar-header">
     <i class="fas fa-fingerprint"></i>
@@ -211,11 +229,11 @@
         <i class="fas fa-cog "></i>Paramètres</a
       >
     </li> -->
-  </ul>
+  <!-- </ul>
   <div class="sidebar-footer">
     <a href="/logout" class="btn btn-sm btn-outline-light">
       <i class="fas fa-sign-out-alt"></i> Déconnexion
     </a>
   </div>
 </div>
-{% endif %}
+{% endif %} -->

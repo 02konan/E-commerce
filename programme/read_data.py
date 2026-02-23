@@ -39,37 +39,22 @@ def historique_pointage(section_name):
     except Exception as e:
         print("Erreur générale :", e)
 
-def read_data_employe(section_name):
+def liste_client(code_agence):
     try:
         with connexion() as conn:
             with conn.cursor() as cursor:
-                sql = """SELECT DISTINCT
-    e.matricule,
-    e.telephone,
-    p.professeur_nom AS Nom,
-    e.adresse,
-    e.email,
-    e.poste,
-    e.date_embauche,
-    e.section,
-    e.ID_Employe
-FROM employe e
-LEFT JOIN Programme p 
-    ON e.matricule = p.professeur_code
-WHERE NOT EXISTS (
-    SELECT 1
-    FROM empreintes em
-    JOIN pointeuse pt 
-        ON pt.idPointeuse = em.idPointeuse
-    JOIN section s 
-        ON s.idPointeuse = pt.idPointeuse
-    WHERE s.IDSection =%s
-      AND em.IDEmploye = e.matricule
-)
-ORDER BY e.ID_Employe DESC   
-
+                sql = """SELECT
+   c.nom,
+   c.prenom,
+   c.code_client,
+   c.email,
+   c.telephone,
+   c.adresse
+FROM clients c
+join agences on c.agence_id=agences.id
+WHERE agences.id=%s
 """
-                cursor.execute(sql,section_name)
+                cursor.execute(sql,code_agence)
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
@@ -107,36 +92,6 @@ ORDER BY p.date_pointage DESC, temps_presence;
     except Exception as e:
         print("Erreur générale :", e)
 
-def verification_utilisateur(username, password):
-    try:
-        with connexion() as conn:
-            with conn.cursor() as cursor:
-                sql = """
-                SELECT utilisateurs.id as identifiants, utilisateurs.nom as nom_utilisateur, 
-                       roles.nom as nom_roles, utilisateurs.mot_de_passe, 
-                       roles.id as role_id, utilisateurs.IDSection as id_section
-                FROM utilisateurs
-                JOIN roles ON utilisateurs.role_id = roles.id
-                WHERE utilisateurs.nom = %s AND utilisateurs.mot_de_passe = %s
-                """
-                cursor.execute(sql, (username, password))
-                result = cursor.fetchone()
-                if result:
-                    return {
-                        'identifiants': result[0],
-                        'nom_utilisateur': result[1],
-                        'nom_roles': result[2],
-                        'mot_de_passe': result[3],
-                        'role_id': result[4],
-                        'id_section': result[5]
-                    }
-                return None
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return None
-    except Exception as e:
-        print("Erreur générale :", e)
-        return None
 
 def pointage_invalid(section_name):
     try:

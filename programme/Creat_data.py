@@ -13,35 +13,33 @@ def creat_rapports(fichier, utilisateur,id_utilisateur,type):
         print(f"Erreur MySQL : {e}")
         return False
 
-def creat_data_employee(idEmploye,telephone, address, email, poste,date, section,role_id):
+def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email, date):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
-                curseur.execute("SELECT COUNT(*) FROM employe WHERE Matricule = %s", (idEmploye,))
+                curseur.execute("SELECT COUNT(*) FROM clients WHERE email = %s", (email,))
                 existe = curseur.fetchone()[0]
 
                 if existe:
                     sql = """
-                    UPDATE employe
-                    SET Telephone=%s, Adresse=%s, Email=%s, Poste=%s,Date_Embauche=%s, section=%s,id_role=%s
-                    WHERE Matricule=%s
+                    UPDATE clients
+                    SET agence_id=%s,Nom=%s, code_client=%s, Prenom=%s, telephone=%s, adresse=%s, email=%s, date=%s
+                    WHERE  email=%s
                     """
-                    curseur.execute(sql,(telephone, address, email, poste,date, section,role_id, idEmploye))
-                    print("Employé mis à jour avec succès.")
+                    curseur.execute(sql,(agences ,Nom, code_client, Prenom,telephone,adresse, email, date, email))
                 else:
                     sql = """
-                    INSERT INTO employe (Matricule, Telephone, Adresse, Email, Poste,Date_Embauche, section,id_role)
-                    VALUES (%s, %s,%s, %s, %s, %s, %s, %s)
+                    INSERT INTO clients (agence_id, Nom, code_client, Prenom, telephone, adresse, email, date)
+                    VALUES (%s,%s, %s, %s, %s, %s, %s, %s)
                     """
-                    curseur.execute(sql, (idEmploye,telephone, address, email, poste,date, section,role_id))
-                    print("Nouvel employé inséré avec succès.")
+                    curseur.execute(sql, (agences,Nom, code_client, Prenom,telephone,adresse, email, date))
 
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
   
 
-def cret_User(Nom, Email, password, role, IDsection):
+def cret_User(Nom, Email, password, role, IDsection, id):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
@@ -53,7 +51,7 @@ def cret_User(Nom, Email, password, role, IDsection):
                     SET nom=%s, email=%s,role_id=%s, IDSection=%s
                     WHERE id=%s
                     """
-                    curseur.execute(sql, (Nom, Email, password, role, IDsection, id))
+                    curseur.execute(sql, (Nom, Email, role, IDsection, id))
                     print("Utilisateur mis à jour avec succès.")
                 else:
                     sql = """
