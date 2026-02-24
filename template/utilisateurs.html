@@ -53,24 +53,20 @@
           <table class="table table-hover table-sm" id="Table">
             <thead style="background-color: #f8f9fa;">
               <tr>
-                <th type="hidden">id</th>
                 <th>Nom d'utilisateur</th>
                 <th>Email</th>
                 <th>Mot de pass</th>
                 <th>Role</th>
-                <th>Section</th>
                 <th>Actions</th>
               </tr>
             </thead>
             <tbody>
-              {% for u in utilisateurs %}
+              {% for u in users %}
               <tr>
-                <td type="hidden">{{ u.id }}</td>
-                <td><strong>{{ u.Nom }}</strong></td>
-                <td>{{ u.Email }}</td>
-                <td><code style="background-color: #f8f9fa; padding: 2px 6px;">***</code></td>
+                <td><strong>{{ u.nom }}</strong></td>
+                <td>{{ u.email }}</td>
+                <td><code style="background-color: #f8f9fa; padding: 2px 6px;">{{ u.mpd }}</code></td>
                 <td><span class="badge" style="background-color: #3498db;">{{ u.role }}</span></td>
-                <td><span class="badge" style="background-color: #2980b9;">{{ u.section }}</span></td>
                 <td>
                   <a
                     href="#"
@@ -165,16 +161,7 @@
             <select class="form-select" id="role" name="role">
               <option value="">Sélectionner un rôle</option>
               {% for role in roles %}
-              <option value="{{ role[0] }}">{{ role[1] }}</option>
-              {% endfor %}
-            </select>
-          </div>
-          <div class="mb-3">
-            <label for="section" class="form-label">Section</label>
-            <select class="form-select" id="section" name="section">
-              <option value="">Sélectionner une section</option>
-              {% for section in sections %}
-              <option value="{{ section[0] }}">{{ section[1] }}</option>
+              <option value="{{ role['id'] }}">{{ role['nom'] }}</option>
               {% endfor %}
             </select>
           </div>

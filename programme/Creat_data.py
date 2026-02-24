@@ -39,26 +39,30 @@ def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email, date):
         print(f"Erreur MySQL : {e}")
   
 
-def cret_User(Nom, Email, password, role, IDsection, id):
+def cret_User(nom, email, role, agence, password, id=None):
+    
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
-                curseur.execute("SELECT COUNT(*) FROM utilisateurs WHERE id = %s", (id,))
-                existe = curseur.fetchone()[0]
+                # determine whether we're updating an existing user
+                existe = 0
+                if id is not None:
+                    curseur.execute("SELECT COUNT(*) FROM utilisateurs WHERE id = %s", (id,))
+                    existe = curseur.fetchone()[0]
+
                 if existe:
                     sql = """
                     UPDATE utilisateurs
-                    SET nom=%s, email=%s,role_id=%s, IDSection=%s
+                    SET nom=%s, email=%s, role=%s, agence_id=%s
                     WHERE id=%s
                     """
-                    curseur.execute(sql, (Nom, Email, role, IDsection, id))
-                    print("Utilisateur mis à jour avec succès.")
+                    curseur.execute(sql, (nom, email, role, agence, id))
                 else:
                     sql = """
-                    INSERT INTO `utilisateurs` (`nom`, `email`, `mot_de_passe`, `role_id`, `IDSection`)
+                    INSERT INTO `utilisateurs` (`nom`, `email`, `role`, `agence_id`, `mpd`)
                     VALUES (%s, %s, %s, %s, %s)
                     """
-                    curseur.execute(sql, (Nom, Email, password, role, IDsection))
+                    curseur.execute(sql, (nom, email, role, agence, password))
                     print("Nouvel utilisateur inséré avec succès.")
             conn.commit()
     except pymysql.MySQLError as e:

@@ -1,6 +1,6 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client
+from programme.read_data import liste_client,read_idrole,liste_utilisateur
 from programme.Creat_data import Creat_Client,creat_rapports,cret_User
 from programme.auth import Authentification
 from flask_cors import CORS
@@ -271,8 +271,30 @@ def intf_Parametres():
 
 @app.route('/utilisateurs')
 @login_required
-def lister_utilisateurs():
-    return render_template('utilisateurs.html')
+def Page_utilistaeur():
+    data=read_idrole()
+    liste_users=liste_utilisateur(session['agences'])
+    table = []
+    table_users = []
+    for d in liste_users:
+        if not d:
+            continue
+        information = {
+            "nom": d[0] if len(d) > 0 else "",
+            "email": d[1] if len(d) > 1 else "",
+            "mpd": d[2] if len(d) > 2 else "",
+            "role": d[3] if len(d) > 3 else ""
+        }
+        table_users.append(information)
+    for d in data:
+        if not d:
+            continue
+        information = {
+            "id": d[0] if len(d) > 0 else "",
+            "nom": d[1] if len(d) > 1 else ""
+        }
+        table.append(information)
+    return render_template('utilisateurs.html',roles=table, users=table_users,  active_page='utilisateurs')
 
 @app.route('/utilisateurs/ajouter', methods=['GET', 'POST'])
 def ajouter_utilisateur():
@@ -280,9 +302,9 @@ def ajouter_utilisateur():
         NomUtilisateur = request.form['nomuser']
         EmailUtilisateur = request.form['Email']
         RoleUtilisateur = int(request.form['role'])
-        SectionUtilisateur = int(request.form['section'])
+        AgrenceUtilisateur = int(session['agences'])
         passUtilisateur = request.form['pass']
-        cret_User(NomUtilisateur, EmailUtilisateur,passUtilisateur, RoleUtilisateur, SectionUtilisateur)
+        cret_User(NomUtilisateur, EmailUtilisateur, RoleUtilisateur, AgrenceUtilisateur,passUtilisateur)
     return redirect(url_for('lister_utilisateurs'))
 
 @app.route('/logout')

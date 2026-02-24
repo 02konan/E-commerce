@@ -39,6 +39,25 @@ def historique_pointage(section_name):
     except Exception as e:
         print("Erreur générale :", e)
 
+def liste_utilisateur(code_agence):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                sql = """
+                SELECT utilisateurs.nom, utilisateurs.email, mpd, 
+                role.nom as role
+                FROM utilisateurs
+                JOIN agences ON agences.id = utilisateurs.agence_id
+                JOIN role ON role.id_role = utilisateurs.role
+                where agences.id=%s
+                """
+                cursor.execute(sql, code_agence)
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+    except Exception as e:
+        print("Erreur générale :", e)
+
 def liste_client(code_agence):
     try:
         with connexion() as conn:
@@ -55,6 +74,17 @@ join agences on c.agence_id=agences.id
 WHERE agences.id=%s
 """
                 cursor.execute(sql,code_agence)
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+    except Exception as e:
+        print("Erreur générale :", e)
+
+def read_idrole():
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id_role, nom FROM role")
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
@@ -91,7 +121,6 @@ ORDER BY p.date_pointage DESC, temps_presence;
         print("Erreur MySQL :", e)
     except Exception as e:
         print("Erreur générale :", e)
-
 
 def pointage_invalid(section_name):
     try:

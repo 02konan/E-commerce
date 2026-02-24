@@ -191,7 +191,9 @@
   }
   
   .sidebar-menu li {
-    padding: 15px 20px;
+    /* smaller padding to fit more items in sidebar */
+    padding: 8px 15px;
+    font-size: 1.2rem;
     cursor: pointer;
     transition: all 0.3s;
     display: flex;
