@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client,read_idrole,liste_utilisateur
-from programme.Creat_data import Creat_Client,creat_rapports,cret_User
+from programme.read_data import liste_client,read_idrole,liste_utilisateur,liste_localite
+from programme.Creat_data import Creat_locale,Creat_Client,creat_rapports,cret_User
 from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
@@ -84,86 +84,111 @@ def index():
 
     return render_template('index.html', active_page='index')
 
-@app.route("/api/dashboard_admin", methods=["GET"])
-@login_required
-def dashboard_admin():
-   if session.get('role')=="superadmin":
-        
-        try:
-            data_Admin = read_data_Admin()
-            
-            if data_Admin is None:
-                return jsonify({
-                    "success": False,
-                    "error": "Erreur lors de la récupération des données"
-                }), 500
-
-            # Déstructuration des données selon read_data_Admin()
-            (
-                total_employes,
-                total_Presents,
-                total_retard,
-                activite_recentes,
-                total_absents,
-                employes_actifs_mois,
-                jours_travailles_mois,
-                employes_retard_mois
-            ) = data_Admin
-            
-            
-            labels=[]
-            chartjs_Presents_formatees=[]
-            chartjs_retard_formatees=[]
-            chartjs_absents_formatees=[]
-
-            # Formater les activités récentes
-            activites_formatees = []
-            for activite in activite_recentes:
-                activites_formatees.append({
-                    "nom": activite[0],  # Nom
-                    "date_pointage": activite[1].strftime("%Y-%m-%d %H:%M:%S") if activite[1] else None,
-                    "status": activite[2],  # Status
-                    "section": activite[3]  # NomSection
-                })
-
-            # Réponse structurée
-            return jsonify({
-                "success": True,
-                "total_employes": total_employes,
-                "total_presents": total_Presents,
-                "total_retard": total_retard,
-                "total_absents": total_absents,
-                "employes_actifs_mois": employes_actifs_mois,
-                "jours_travailles_mois": jours_travailles_mois,
-                "employes_retard_mois": employes_retard_mois,
-                "activite_recentes": activites_formatees,
-                "chartjs_Presents":chartjs_Presents_formatees,
-                "chartjs_retard":chartjs_retard_formatees,
-                "chartjs_absents":chartjs_absents_formatees,
-                "labels":labels
-
-            }), 200
-
-        except ValueError as e:
-            # Erreur de déstructuration des données
-            return jsonify({
-                "success": False,
-                "error": "Format de données invalide",
-                "details": str(e)
-            }), 500
-        
-        except Exception as e:
-            # Erreur inattendue
-            return jsonify({
-                "success": False,
-                "error": "Erreur serveur interne",
-                "details": str(e)
-            }), 500
-
 @app.route("/historique-activites")
 def intf_historique():
     return render_template('historique.html', active_page='pointage')
 
+
+# @app.route('/api/liste_rapports')
+# def liste_rapports():
+#     uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
+#     uploads_list = sorted(os.listdir(uploads_dir), reverse=True)
+#     # base_list = read_raports(session['username'])
+#     # fichiers_base = {os.path.basename(row[0]) for row in base_list} if base_list else set()
+#     # uploads_list = [f for f in uploads_list if f in fichiers_base]
+#     # fichiers = []
+#     # for nom in uploads_list:
+#     #     if nom.endswith(".pdf"):
+#     #         type_rapport = "Présence" if "presence" in nom.lower() else "Absence"
+#     #         fichiers.append({
+#     #             "nom": nom,
+#     #             "type": type_rapport,
+#     #             "auteur": session['username'],
+#     #             "date": datetime.fromtimestamp(
+#     #                 os.path.getctime(os.path.join(uploads_dir, nom))
+#     #             ).strftime("%d-%m-%Y %H:%M")
+#     #         })
+#     # return jsonify(fichiers)
+
+# Dashboard
+@app.route('/api/realestate/dashboard', methods=['GET'])
+@login_required
+def api_realestate_dashboard():
+    """Retourne des métriques de démonstration pour le dashboard immobilier.
+    Remplacer par des requêtes réelles vers la base de données si disponible.
+    """
+    try:
+        # Exemple de données (mock). Adapter ici pour récupérer les vraies données.
+        data = {
+            "success": True,
+            "properties_count": 12,
+            "occupancy_rate": 76,
+            "tenants_count": 9,  
+            "monthly_income": 12450,
+            "monthly_labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            "monthly_values": [1000, 1200, 1500, 2000, 1800, 2950],
+            "recent_transactions": [
+                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
+                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120},
+                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
+                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120}
+            ],
+            "properties": [
+                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
+                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
+            ]
+        }
+        return jsonify(data), 200
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
+
+# Gestion Foncier
+@app.route('/Localité')
+@login_required
+def Page_localité():
+    data=liste_localite(session['agences'])
+    table=[]
+    for d in data:
+        if not d:
+            continue
+        information = {
+                "id": d[0] if len(d) > 0 else "",
+                "ville": d[1] if len(d) > 1 else "",
+                "superifice_tt": d[2] if len(d) > 2 else "",
+                "superifice_vd": d[3] if len(d) > 3 else "",
+                "description": d[4] if len(d) > 4 else "",
+                "status": d[5] if len(d) > 5 else "",
+            }
+        table.append(information)
+        
+    return render_template('Localité.html', localite=table, active_page='Localité')
+
+@app.route('/Localité',methods=['POST'])
+@login_required
+def enregistrement_localite():
+    id=request.form['id']
+    agences=session['agences']
+    Ville=request.form['ville']
+    Desciption=request.form['description']
+    status=request.form['status']
+    Creat_locale(Ville,Desciption,status,id,agences)
+    flash('Nouvelle Localit" ajouter avec success',"success")
+    return redirect(url_for('Page_localité'))
+
+@app.route('/Lotissement')
+@login_required
+def Page_Lotissement():
+    return render_template('Lotissement.html', active_page='Lotissement')
+
+@app.route('/Lotissement',methods=['POST'])
+@login_required
+def enregistrement_lotissement():
+      flash('Nouveau Lotissement ajouter avec success',"success")
+      return redirect(url_for('Page_Lotissement '))
+
+#  Gestion Commerciale
 @app.route('/Client')
 @login_required
 def page_Client():
@@ -205,16 +230,11 @@ def enregistrement():
     flash("Client enregistré avec succès !", "success")
     return redirect(url_for('page_Client'))
 
-@app.route('/presence')
+# Administration
+@app.route('/rapports')
 @login_required
-def intf_presence():
-    return render_template('presence.html', active_page='presence')
-
-@app.route('/pointage_invalie')
-@login_required
-def intf_pointage_invalie():
-    
-    return render_template('pointage_invalide.html', active_page='pointage_invalie')
+def intf_rapports():
+    return render_template('rapport.html', active_page='rapports')
 
 @app.route('/telechargement/<nom>')
 def telecharger_rapport(nom):
@@ -238,31 +258,6 @@ def supprimer_rapport(nom):
         return jsonify({"success": True})
     return jsonify({"error": "Fichier introuvable"}), 404
 
-# @app.route('/api/liste_rapports')
-# def liste_rapports():
-#     uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
-#     uploads_list = sorted(os.listdir(uploads_dir), reverse=True)
-#     # base_list = read_raports(session['username'])
-#     # fichiers_base = {os.path.basename(row[0]) for row in base_list} if base_list else set()
-#     # uploads_list = [f for f in uploads_list if f in fichiers_base]
-#     # fichiers = []
-#     # for nom in uploads_list:
-#     #     if nom.endswith(".pdf"):
-#     #         type_rapport = "Présence" if "presence" in nom.lower() else "Absence"
-#     #         fichiers.append({
-#     #             "nom": nom,
-#     #             "type": type_rapport,
-#     #             "auteur": session['username'],
-#     #             "date": datetime.fromtimestamp(
-#     #                 os.path.getctime(os.path.join(uploads_dir, nom))
-#     #             ).strftime("%d-%m-%Y %H:%M")
-#     #         })
-#     # return jsonify(fichiers)
-
-@app.route('/rapports')
-@login_required
-def intf_rapports():
-    return render_template('rapport.html', active_page='rapports')
 
 @app.route('/parametres')
 @login_required
@@ -314,38 +309,7 @@ def logout():
     return redirect(url_for('login'))
 
 
-@app.route('/api/realestate/dashboard', methods=['GET'])
-@login_required
-def api_realestate_dashboard():
-    """Retourne des métriques de démonstration pour le dashboard immobilier.
-    Remplacer par des requêtes réelles vers la base de données si disponible.
-    """
-    try:
-        # Exemple de données (mock). Adapter ici pour récupérer les vraies données.
-        data = {
-            "success": True,
-            "properties_count": 12,
-            "occupancy_rate": 76,
-            "tenants_count": 9,  
-            "monthly_income": 12450,
-            "monthly_labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-            "monthly_values": [1000, 1200, 1500, 2000, 1800, 2950],
-            "recent_transactions": [
-                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
-                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120},
-                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
-                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120}
-            ],
-            "properties": [
-                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
-                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
-            ]
-        }
-        return jsonify(data), 200
-    except Exception as e:
-        return jsonify({"success": False, "error": str(e)}), 500
+
 
 if __name__ == '__main__':
     app.run(host='0.0.0.0',port=5000,debug=True)

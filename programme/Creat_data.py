@@ -1,6 +1,29 @@
 from programme.base_donnee import connexion
 import pymysql
 
+
+def Creat_locale(Ville,Desciption,status,id,agences):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT COUNT(*) FROM localites WHERE id = %s",(id,))
+                existe=cursor.fetchone()[0]
+                if existe:
+                    sql_mj="""UPDATE localites
+                    SET ville=%s, description=%s, Status=%s
+                    WHERE id=%s and agence_id=%s
+                    """
+                    cursor.execute(sql_mj,(Ville,Desciption,status,id,agences))
+                else:    
+                 sql="INSERT INTO localites(agence_id,ville,description,Status) VALUES(%s, %s, %s, %s)"
+                 cursor.execute(sql,(id,Ville,Desciption,status))
+                 
+                conn.commit()
+                return True
+    except pymysql.MySQLError as e:
+         print(f"Erreur MySQL : {e}")
+         return False
+ 
 def creat_rapports(fichier, utilisateur,id_utilisateur,type):
     try:
         with connexion() as conn:
@@ -38,7 +61,6 @@ def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email, date):
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
   
-
 def cret_User(nom, email, role, agence, password, id=None):
     
     try:

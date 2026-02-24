@@ -83,8 +83,8 @@
 {% if session['role']|lower == 'superadmin' %}
 <div class="sidebar">
   <div class="sidebar-header">
-    <i class="fas fa-fingerprint"></i>
-    <span>Biometric</span>
+    <i class="fas fa-map-marked-alt"></i>
+    <span>Lotis Manager</span>
   </div>
 
   <ul class="sidebar-menu">
@@ -98,7 +98,7 @@
       </form>
     </li>
     <li class="{% if active_page == 'pointage' %}active{% endif %}">
-      <form action="{{ url_for('intf_historique') }}" method="get" style="width:100%;">
+      <form action="" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-clock"></i> Historique
         </button>
@@ -107,29 +107,29 @@
 
     <!-- Section 2: Gestion Fonciere -->
     <li class="sidebar-section-title"><i class="fas fa-city me-2"></i><strong>Gestion Fonciere</strong></li>
-    <li class="{% if active_page == 'presence' %}active{% endif %}">
-      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == 'Localité' %}active{% endif %}">
+      <form action="{{ url_for('Page_localité') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-map-marker-alt"></i> Localité
+          <i class="fas fa-map-marker-alt"></i>Localité
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'presence' %}active{% endif %}">
-      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == 'Lotissement' %}active{% endif %}">
+      <form action="{{ url_for('Page_Lotissement') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-home"></i> Lotissement
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'presence' %}active{% endif %}">
-      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == '' %}active{% endif %}">
+      <form action="" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-th-large"></i> Îlot
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'presence' %}active{% endif %}">
-      <form action="{{ url_for('intf_presence') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == '' %}active{% endif %}">
+      <form action="" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-th"></i> Lots
         </button>
@@ -144,8 +144,8 @@
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'pointage_invalie' %}active{% endif %}">
-      <form action="{{ url_for('intf_pointage_invalie') }}" method="get" style="width:100%;">
+    <li class="{% if active_page == '' %}active{% endif %}">
+      <form action="" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-shopping-cart"></i> Ventes
         </button>

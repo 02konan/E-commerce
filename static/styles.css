@@ -120,7 +120,7 @@
     background: none;
     border: none;
     color: #343a40;
-    font-size: 1.2rem;
+    font-size: 0.9rem;
     cursor: pointer;
     z-index: 1100;
     display: none; /* Par défaut masqué, visible sur mobile */

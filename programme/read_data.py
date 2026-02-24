@@ -122,43 +122,16 @@ ORDER BY p.date_pointage DESC, temps_presence;
     except Exception as e:
         print("Erreur générale :", e)
 
-def pointage_invalid(section_name):
+def liste_localite(code_agence):
     try:
         with connexion() as conn:
             with conn.cursor() as cursor:
-                sql = """SELECT 
-    p.professeur_code,
-    p.professeur_nom,
-    DATE(ptg.date_pointage) AS date_pointage,
-    po.idPointeuse,
-    TIME(ptg.date_pointage) AS heure_pointage,
-    p.heure_arrivee,
-    p.heure_depart,
-    p.duree_cours,
-    ptg.jour_pointage
-FROM Programme p
-INNER JOIN pointages ptg 
-    ON p.professeur_code = ptg.IDEmploye
-    AND ptg.jour_pointage = p.jour
-INNER JOIN pointeuse po 
-    ON po.idPointeuse = ptg.idPointeuse
-INNER JOIN section s 
-    ON s.idPointeuse = po.idPointeuse
-WHERE s.IDSection = %s AND DATE(date_pointage)=CURRENT_DATE()
-GROUP BY  
-    p.professeur_code, 
-    DATE(ptg.date_pointage),
-    po.idPointeuse,
-    ptg.jour_pointage,
-    p.professeur_nom,
-    p.heure_arrivee,
-    p.heure_depart,
-    p.duree_cours
-HAVING COUNT(DISTINCT ptg.id) = 1
-ORDER BY p.professeur_code;
-
+                sql = """
+                SELECT id,ville,superficie_totale,surperficie_vendue,description,status 
+                FROM localites 
+                WHERE agence_id=%s
                 """
-                cursor.execute(sql, (section_name,))
+                cursor.execute(sql, (code_agence,))
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)

@@ -70,14 +70,13 @@
                 <td>
                   <a
                     href="#"
-                    class="btn btn-sm btn-edit-user"
+                    class="btn btn-sm btn-edit"
                     style="background-color: #3498db; color: white;"
                     data-bs-toggle="modal"
-                    data-bs-target="#editModal"
+                    data-bs-target="#ajoutModal"
                     data-id="{{ u.id }}"
-                    data-nom="{{ u.Nom }}"
-                    data-email="{{ u.Email }}"
-                    data-section="{{ u.section }}"
+                    data-nom="{{ u.nom }}"
+                    data-email="{{ u.email }}"
                     data-role="{{ u.role }}"
                   >
                     <i class="fas fa-edit me-1"></i>Modifier
@@ -131,7 +130,7 @@
             <input
               type="text"
               class="form-control"
-              id="nom"
+              id="nomuser"
               name="nomuser"
               required
             />
@@ -181,4 +180,13 @@
     </div>
   </div>
 </div>
+<script>
+  document.querySelectorAll(".btn-edit").forEach(button=>{
+    button.addEventListener("click",function(){
+      document.getElementById("nomuser").value=this.dataset.nom
+      document.getElementById("email").value=this.dataset.email
+      document.getElementById("role").value=this.dataset.role
+    })
+  })
+</script>
 {% endblock %}
