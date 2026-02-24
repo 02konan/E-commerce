@@ -178,10 +178,10 @@ FROM (
 
     except Exception as e:
         print("Erreur lors de la lecture des données du tableau de bord (Admin) :", e)
-        return None
+        return (0, 0, 0, [], 0, 0, 0, 0)
     except pymysql.MySQLError as e:
         print("Erreur lors de la lecture des données sql :", e)
-        return None
+        return (0, 0, 0, [], 0, 0, 0, 0)
 
 def read_admin_presence():
     try:
@@ -208,8 +208,10 @@ ORDER BY p.date_pointage DESC, temps_presence;
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
+        return []
     except Exception as e:
         print("Erreur générale :", e)
+        return []
 
 def pointage_admin_invalid():
     try:
@@ -273,8 +275,10 @@ def generer_presence_idemployee(date_debut, date_fin,idemployee):
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
+        return []
     except Exception as e:
         print("Erreur générale :", e)
+        return []
 
 def generer_presence_idsection(date_debut, date_fin,idsection):
     try:
@@ -307,8 +311,10 @@ def generer_presence_idsection(date_debut, date_fin,idsection):
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
+        return []
     except Exception as e:
         print("Erreur générale :", e)
+        return []
 
 def data_chatjs():
     try:
@@ -478,7 +484,7 @@ ORDER BY
             return chartjs_Presents, chartjs_retard, chartjs_absents
     except Exception as e:
         print("Erreur lors de la lecture des données pour le graphique :", e)
-        return None, None, None
+        return [], [], []
 
 def read_pointage():
      try:
@@ -495,8 +501,10 @@ def read_pointage():
                  return cusor.fetchall()
      except pymysql.MySQLError as e:
          print("Erreur Mysql:",e)
+         return []
      except Exception as e:
          print("Erreur Generele:",e)
+         return []
 
 def historique_data():
     try:
@@ -514,8 +522,10 @@ def historique_data():
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
+        return []
     except Exception as e:
         print("Erreur générale :", e)
+        return []
                 
 def read_raports():
     try:
@@ -530,5 +540,7 @@ def read_raports():
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
+        return []
     except Exception as e:
         print("Erreur générale :", e)
+        return []

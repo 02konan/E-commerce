@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client,read_idrole,liste_utilisateur,liste_localite
-from programme.Creat_data import Creat_locale,Creat_Client,creat_rapports,cret_User
+from programme.read_data import liste_client,read_idrole,liste_utilisateur,liste_localite,read_idlocalite
+from programme.Creat_data import Creat_locale,Creat_Client,creat_rapports,cret_User,Creat_Lotissement
 from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
@@ -180,13 +180,36 @@ def enregistrement_localite():
 @app.route('/Lotissement')
 @login_required
 def Page_Lotissement():
-    return render_template('Lotissement.html', active_page='Lotissement')
+    try:
+        data = read_idlocalite(session['agences'])
+        table = []
+        for d in data:
+            if not d:
+                continue
+            information = {
+                "id": d[0] if len(d) > 0 else "",
+                "ville": d[1] if len(d) > 1 else ""
+            }
+            table.append(information)
+    except Exception as e:
+        flash(f"Erreur lors du chargement des localités: {str(e)}", "danger")
+    return render_template('Lotissement.html', idlocale=table, active_page='Lotissement')
 
 @app.route('/Lotissement',methods=['POST'])
 @login_required
 def enregistrement_lotissement():
-      flash('Nouveau Lotissement ajouter avec success',"success")
-      return redirect(url_for('Page_Lotissement '))
+    if request.method=="POST":
+        id=request.form['id']
+        agences=session['agences']
+        Localite=request.form['localite']
+        Nom_Projet=request.form['nom_pojet']
+        Superficie=request.form['Superficie']
+        Nombre_Lots=request.form['nombre']
+        Status=request.form['status']
+        Date=request.form['Date']
+        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences)
+    flash('Nouveau Lotissement ajouter avec success',"success")
+    return redirect(url_for('Page_Lotissement'))
 
 #  Gestion Commerciale
 @app.route('/Client')

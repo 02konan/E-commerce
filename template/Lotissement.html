@@ -41,7 +41,7 @@
                 <th><i class="fas fa-city me-1 fa-fw"></i>Nom du Projet</th>
                 <th><i class="fas fa-ruler-combined me-1 fa-fw"></i>Superficie Total</th>
                 <th><i class="fas fa-coins me-1 fa-fw"></i>Nombre de lots</th>
-                <th><i class="fas fa-check-circle me-1 fa-fw"></i>Statut</th>
+                <th><i class="fas fa-filter me-1 fa-fw"></i>Statut</th>
                 <th><i class="fas fa-check-circle me-1 fa-fw"></i>Action</th>
               </tr>
             </thead>
@@ -96,10 +96,12 @@
   aria-labelledby="ajoutModalLabel"
   aria-hidden="true"
 >
-  <div class="modal-dialog">
+  <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header" style="background-color: #2980b9; color: white; border: none;">
-        <h5 class="modal-title text-white" id="ajoutModal">Ajouter une Localité</h5>
+      <div class="modal-header" style="background-color: #2980b9; color: white;">
+        <h5 class="modal-title text-white" id="addClientModalLabel">
+          Ajouter d'un nouveau Lotissement
+        </h5>
         <button
           type="button"
           class="btn-close"
@@ -107,60 +109,77 @@
           aria-label="Close"
         ></button>
       </div>
-      <form
-        id=""
-        method="POST"
-        action="{{ url_for('enregistrement_localite') }}"
-      >
-        <div class="modal-body">
-          <input
-              type="tel"
-              class="form-control"
-              id="id"
-              name="id"
-              required
-            />
-          <div class="mb-3">
-            <label for="nom" class="form-label">Situation Geographique*</label>
-            <input
-              type="text"
-              class="form-control"
-              id="ville"
-              name="ville"
-              required
-            />
+      <div class="modal-body">
+        <form action="/Lotissement" method="POST" enctype="multipart/form-data">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <input
+                type="hidden"
+                class="form-control"
+                name="id"
+                id="id"
+                required
+              />
+              <label for="employeeId" class="form-label"><strong>Nom du Projet*</strong></label>
+              <input
+                type="text"
+                class="form-control"
+                name="nom_pojet"
+                id="nom_pojet"
+                required
+              />
+            </div>
+            <div class="col-md-6">
+              <label for="department" class="form-label"><strong>Superficie*</strong></label>
+              <input
+                type="text"
+                class="form-control"
+                name="Superficie"
+                id="Superficie"
+                required
+              />
+            </div>
           </div>
-          <div class="mb-3">
-            <label for="description" class="form-label">Description*</label>
-            <input
-              type="text"
-              class="form-control"
-              id="description"
-              name="description"
-              required
-            />
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="email" class="form-label"><strong>Nombre de Lots*</strong></label>
+              <input type="number" class="form-control" name="nombre" id="nombre" required />
+            </div>
+            <div class="col-md-6">
+              <label for="position" class="form-label"><strong>Date*</strong></label>
+              <input type="date" class="form-control" name="Date" id="Date" />
+            </div>
           </div>
-          <div class="mb-3">
-            <label for="role" class="form-label">Statut*</label>
-            <select class="form-select" id="status" name="status">
-              <option value="">Sélectionner un rôle</option>
-              <option value="Actif">Actif</option>
+          <div class="row mb-3">
+            <div class="col-md-6 d-flex align-items-center gap-3 flex-wrap">
+            <label class="form-label"><strong>Localités*</strong></label>
+            <select class="form-select" name="localite" id="localite">
+              <option selected>Choisir...</option>
+              {% for locale in idlocale %}
+              <option value="{{ locale['id'] }}">{{ locale['ville'] }}</option>
+              {% endfor %}
+            </select>
+            </div>
+            <div class="col-md-6 d-flex align-items-center gap-3 flex-wrap">
+            <label class="form-label"><strong>Statut*</strong></label>
+            <select class="form-select" name="status" id="status">
+              <option selected>Choisir...</option>
+              <option value="Terminer">Terminer</option>
               <option value="En Cours">En Cours</option>
             </select>
+           </div>
           </div>
-          
-        <div class="modal-footer" style="border-top: 1px solid #e9ecef;">
-          <button type="submit" class="btn" style="background-color: #2980b9; color: white;">Enregistrez</button>
-          <button
-            type="button"
-            class="btn"
+          <input type="submit" value="Enregistrer" class="btn" style="background-color: #2980b9; color: white;" />
+          <input
+            type="reset"
+            value="Annuler"
+            class="btn" 
             style="background-color: #95a5a6; color: white;"
             data-bs-dismiss="modal"
-          >
-            Fermer
-          </button>
-        </div>
-      </form>
+          />
+        </form>
+      </div>
     </div>
   </div>
 </div>
