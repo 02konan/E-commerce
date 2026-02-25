@@ -3,6 +3,10 @@ import pymysql
 
 def Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences):
     try:
+        # Convertir les parameters en types numériques
+        Superficie = float(Superficie)
+        Nombre_Lots = int(Nombre_Lots)
+        
         with connexion() as conn:
             with conn.cursor() as cursor:
                cursor.execute("SELECT COUNT(*) FROM lotissements WHERE id = %s",(id,))
@@ -15,6 +19,7 @@ def Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,
                    WHERE id=%s and agence_id=%s
                    """
                    cursor.execute(sql_update,(Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences))
+                   lotissement_id = id
                else:
                    sql="""
                    INSERT INTO 
@@ -22,8 +27,36 @@ def Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,
                    VALUES(%s,%s,%s,%s,%s,%s,%s)
                    """
                    cursor.execute(sql,(agences,Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date))
+                   lotissement_id=cursor.lastrowid
+                   
+                   # Récupérer la superficie_totale actuelle de la localité
+                   retour_sql="SELECT superficie_totale FROM localites WHERE id=%s"
+                   cursor.execute(retour_sql,(Localite,))
+                   resultat=cursor.fetchone()
+                   superficie_actuelle = resultat[0] if resultat and resultat[0] else 0
+                   
+                   # Ajouter la nouvelle superficie du lotissement à celle existante
+                   nouvelle_superficie = superficie_actuelle + Superficie
+                   
+                   locale_update="""
+                   UPDATE localites
+                   SET superficie_totale=%s
+                   WHERE id=%s
+                   """
+                   cursor.execute(locale_update,(nouvelle_superficie, Localite))
+               
+               ilot_superficie=Superficie/Nombre_Lots
+               
+               
+               for index in range(1, Nombre_Lots+1): 
+                   nom_ilot=f"{Nom_Projet}-I{str(index).zfill(2)}" 
+                   sql_ilot="""
+                   INSERT INTO ilots(agence_id,lotissement_id,nom_ilot,superficie,description)
+                   VALUES(%s,%s,%s,%s,%s)
+                   """
+                   cursor.execute(sql_ilot,(agences,lotissement_id,nom_ilot,ilot_superficie,f"ilots du projet {Nom_Projet}"))
+            
             conn.commit()  
-            return True
     except pymysql.MySQLError as e:
          print(f"Erreur MySQL : {e}")
          return False 
@@ -50,7 +83,7 @@ def Creat_locale(Ville,Desciption,status,id,agences):
          print(f"Erreur MySQL : {e}")
          return False
  
-def creat_rapports(fichier, utilisateur,id_utilisateur,type):
+def creat_historique(fichier, utilisateur,id_utilisateur,type):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:

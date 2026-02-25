@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client,read_idrole,liste_utilisateur,liste_localite,read_idlocalite
-from programme.Creat_data import Creat_locale,Creat_Client,creat_rapports,cret_User,Creat_Lotissement
+from programme.read_data import liste_client,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
+from programme.Creat_data import Creat_locale,Creat_Client,cret_User,Creat_Lotissement
 from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
@@ -84,10 +84,6 @@ def index():
 
     return render_template('index.html', active_page='index')
 
-@app.route("/historique-activites")
-def intf_historique():
-    return render_template('historique.html', active_page='pointage')
-
 
 # @app.route('/api/liste_rapports')
 # def liste_rapports():
@@ -110,7 +106,7 @@ def intf_historique():
 #     #         })
 #     # return jsonify(fichiers)
 
-# Dashboard
+# Generale
 @app.route('/api/realestate/dashboard', methods=['GET'])
 @login_required
 def api_realestate_dashboard():
@@ -144,6 +140,12 @@ def api_realestate_dashboard():
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
+
+@app.route("/historique")
+def Page_Historique():
+    
+    return render_template('historique.html', active_page='historique')
+
 # Gestion Foncier
 @app.route('/Localité')
 @login_required
@@ -176,13 +178,43 @@ def enregistrement_localite():
     Creat_locale(Ville,Desciption,status,id,agences)
     flash('Nouvelle Localit" ajouter avec success',"success")
     return redirect(url_for('Page_localité'))
-
+@app.route('/ilots')
+@login_required
+def Page_ilots():
+    data=liste_ilots(session['agences'])
+    table=[]
+    for index in data:
+        if not index:
+            continue
+        information={
+            "lotissement": index[0] if len(index) > 0 else"" ,
+            "code_ilot": index[1] if len(index) > 1 else"" ,
+            "superficie": index[2] if len(index) > 2 else"" ,
+            "description": index[3] if len(index) > 3 else"" ,
+        }
+        table.append(information)
+    return render_template('ilots.html', active_page='ilots',ilots=table)
 @app.route('/Lotissement')
 @login_required
 def Page_Lotissement():
     try:
         data = read_idlocalite(session['agences'])
+        donne=liste_lotis(session['agences'])
         table = []
+        table_lotis=[]
+        for index in donne:
+            if not index:
+                continue
+            information_lotis = {
+                "localite": index[0] if len(index) > 0 else "",
+                "projet": index[1] if len(index) > 1 else "",
+                "superficie": index[2] if len(index) > 2 else "",
+                "nombre_lots": index[3] if len(index) > 3 else "",
+                "status": index[4] if len(index) > 4 else "",
+                "date_lotis": index[5].strftime("%d-%m-%Y") if len(index) > 5 else "",
+            }
+            table_lotis.append(information_lotis)
+        
         for d in data:
             if not d:
                 continue
@@ -193,7 +225,7 @@ def Page_Lotissement():
             table.append(information)
     except Exception as e:
         flash(f"Erreur lors du chargement des localités: {str(e)}", "danger")
-    return render_template('Lotissement.html', idlocale=table, active_page='Lotissement')
+    return render_template('Lotissement.html', idlocale=table,lotis=table_lotis, active_page='Lotissement')
 
 @app.route('/Lotissement',methods=['POST'])
 @login_required
