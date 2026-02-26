@@ -23,8 +23,10 @@
             </select>
           </div>
           <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
-           <button class="btn w-auto" style="background-color: #2980b9; color: white;" data-bs-toggle="modal" data-bs-target="#ajoutModal"><i class="fas fa-plus me-1 fa-fw"></i> Ajouter une Propriete</button>
+          <button class="btn w-auto" style="background-color: #2980b9; color: white;" data-bs-toggle="modal" data-bs-target="#ajoutModal"><i class="fas fa-file-alt me-1 fa-fw"></i>Ajouter un Documents</button>
+           <button class="btn w-auto" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#ajoutModal"><i class="fas fa-plus me-1 fa-fw"></i>Creer un Projet</button>
           </div>
+         
         </div>
       </div>
     </div>
@@ -49,13 +51,13 @@
             <tbody>
               {%for l in lotis%}
               <tr>
-                <td>{{l.localite}}</td>
+                <td>{{l.ville}}</td>
                 <td>{{l.projet}}</td>
                 <td>{{ l.superficie if l.superficie is not none else 0 }}<span>m²</span></td>
                 <td>{{ l.nombre_lots if l.nombre_lots is not none else 0 }}<span>(lots)</span></td>
                 <td>{{l.date_lotis}}</td>
                 <td><span class="badge bg-{{'success' if l.status=='Terminer' else 'warning'}}"><i class="fas fa-check-circle me-1"></i>{{l.status}}</span></td>
-                <td>
+                <td style="text-align: center;">
                   <a
                     href="#"
                     class="btn btn-sm btn-edit"
@@ -64,8 +66,11 @@
                     data-bs-target="#ajoutModal"
                     data-id="{{l.id}}"
                     data-ville="{{l.ville}}"
-                    data-description="{{l.description}}"
+                    data-projet="{{l.projet}}"
+                    data-superficie="{{l.superficie}}"
+                    data-nombre_lots="{{l.nombre_lots}}"
                     data-status="{{l.status}}"
+                    data-date_lotis="{{l.date_lotis}}"
                   >
                     <i class="fas fa-edit me-1"></i>Modifier
                   </a>
@@ -80,9 +85,9 @@
                     data-description="{{l.description}}"
                     data-status="{{l.status}}"
                   >
-                    <i class="fas fa-file-alt me-1"></i>Documents
+                  <i class="fas fa-file-alt me-1"></i>Documents
                   </a>
-                  <a
+                  <!-- <a
                     href=""
                     class="btn btn-sm btn-edit"
                     style="background-color: #e74c3c; color: white;"
@@ -90,7 +95,7 @@
                     data-bs-target=""
                   >
                     <i class="fas fa-trash me-1"></i>Supprimer
-                  </a>
+                  </a> -->
                 </td>
               </tr>
               {%endfor %}
@@ -203,9 +208,12 @@
   document.querySelectorAll(".btn-edit").forEach(button=>{
     button.addEventListener("click",function(){
       document.getElementById("id").value=this.dataset.id
-      document.getElementById("ville").value=this.dataset.ville
+      document.getElementById("localite").value=this.dataset.ville
+      document.getElementById("nom_pojet").value=this.dataset.projet
+      document.getElementById("Superficie").value=this.dataset.superficie
       document.getElementById("status").value=this.dataset.status
-      document.getElementById("description").value=this.dataset.description
+      document.getElementById("nombre").value=this.dataset.nombre_lots
+      document.getElementById("Date").value=this.dataset.date_lotis
     })
   })
 </script>

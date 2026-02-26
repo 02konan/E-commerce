@@ -26,7 +26,7 @@ def liste_lotis(code_agence):
         with connexion() as conn:
             with conn.cursor() as cursor:
                 sql="""
-                SELECT ville,nom_projet,lotissements.superficie_totale as superficie ,nombre_lots,statut,lotissements.date as date_lotis
+                SELECT lotissements.id,ville,nom_projet,lotissements.superficie_totale as superficie ,nombre_lots,statut,lotissements.date as date_lotis
                 FROM `lotissements`
                 JOIN localites on lotissements.localite_id=localites.id
                 JOIN agences on lotissements.agence_id=agences.id

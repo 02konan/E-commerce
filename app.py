@@ -170,14 +170,23 @@ def Page_localité():
 @app.route('/Localité',methods=['POST'])
 @login_required
 def enregistrement_localite():
-    id=request.form['id']
-    agences=session['agences']
-    Ville=request.form['ville']
-    Desciption=request.form['description']
-    status=request.form['status']
-    Creat_locale(Ville,Desciption,status,id,agences)
-    flash('Nouvelle Localit" ajouter avec success',"success")
+    if request.method:
+        id=request.form['id']
+        agences=session['agences']
+        Ville=request.form['ville']
+        Desciption=request.form['description']
+        status=request.form['status']
+        Creat_locale(Ville,Desciption,status,id,agences)
+        flash('Nouvelle Localite" ajouter avec success',"success")
+    # elif request.form['id'] is not None:
+    #     id=request.form['id']
+    #     agences=session['agences']
+    #     Ville=request.form['ville']
+    #     Desciption=request.form['description']
+    #     status=request.form['status']
+    #     Modifi_lotissement(nouveau_nom,nouvelle_superficie,nouveau_nombre,lotissement_id,agences)    
     return redirect(url_for('Page_localité'))
+
 @app.route('/ilots')
 @login_required
 def Page_ilots():
@@ -194,6 +203,7 @@ def Page_ilots():
         }
         table.append(information)
     return render_template('ilots.html', active_page='ilots',ilots=table)
+
 @app.route('/Lotissement')
 @login_required
 def Page_Lotissement():
@@ -206,12 +216,13 @@ def Page_Lotissement():
             if not index:
                 continue
             information_lotis = {
-                "localite": index[0] if len(index) > 0 else "",
-                "projet": index[1] if len(index) > 1 else "",
-                "superficie": index[2] if len(index) > 2 else "",
-                "nombre_lots": index[3] if len(index) > 3 else "",
-                "status": index[4] if len(index) > 4 else "",
-                "date_lotis": index[5].strftime("%d-%m-%Y") if len(index) > 5 else "",
+                "id":index[0] if len(index) > 0 else "",
+                "ville": index[1] if len(index) > 1 else "",
+                "projet": index[2] if len(index) > 2 else "",
+                "superficie": index[3] if len(index) > 3 else "",
+                "nombre_lots": index[4] if len(index) > 4 else "",
+                "status": index[5] if len(index) > 5 else "",
+                "date_lotis": index[6].strftime("%d-%m-%Y") if len(index) > 6 else "",
             }
             table_lotis.append(information_lotis)
         
@@ -313,7 +324,6 @@ def supprimer_rapport(nom):
         return jsonify({"success": True})
     return jsonify({"error": "Fichier introuvable"}), 404
 
-
 @app.route('/parametres')
 @login_required
 def intf_Parametres():
@@ -362,8 +372,6 @@ def logout():
     session.clear()
     flash("Déconnexion réussie", "success")
     return redirect(url_for('login'))
-
-
 
 
 if __name__ == '__main__':
