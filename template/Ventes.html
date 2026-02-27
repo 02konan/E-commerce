@@ -96,34 +96,50 @@
         <form action="/Vente" method="POST" enctype="multipart/form-data">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label for="reference" class="form-label"><strong>Référence*</strong></label>
-              <input
-                type="text"
-                class="form-control"
-                name="reference"
-                id="reference"
-                required
-              />
-            </div>
-            <div class="col-md-6">
               <label for="client" class="form-label"><strong>Client*</strong></label>
               <input
                 type="text"
+                list="Optionclient"
                 class="form-control"
                 name="client"
                 id="client"
                 required
               />
+              <datalist id="Optionclient">
+                <option value="1">Samuel</option>
+                <option value="2">marie</option>
+                <option value="3">julie</option>
+              </datalist>
+            </div>
+            <div class="col-md-6">
+              <label for="reference" class="form-label"><strong>Ilot*</strong></label>
+              <input
+                type="text"
+                list="Optionilot"
+                class="form-control"
+                name="reference"
+                id="reference"
+                required
+              />
+              <datalist id="Optionilot">
+                <option value="ILOT123">ILOT123</option>
+                <option value="ILOT123">ILOT123</option>
+                <option value="ILOT123">ILOT123</option>
+              </datalist>
             </div>
           </div>
-
           <div class="row mb-3">
             <div class="col-md-6">
-              <label for="produit" class="form-label"><strong>Produit*</strong></label>
-              <input type="text" class="form-control" name="produit" id="produit" required />
+              <label for="produit" class="form-label"><strong>Lotissement*</strong></label>
+              <input type="text" list="Optionlotis" class="form-control" name="produit" id="produit" required />
+               <datalist id="Optionlotis">
+                <option value="1">Abidjan</option>
+                <option value="2">marie</option>
+                <option value="3">julie</option>
+              </datalist>
             </div>
             <div class="col-md-6">
-              <label for="quantite" class="form-label"><strong>Quantité*</strong></label>
+              <label for="quantite" class="form-label"><strong>Superficie*</strong></label>
               <input type="number" class="form-control" name="quantite" id="quantite" />
             </div>
           </div>
@@ -139,7 +155,7 @@
               />
             </div>
             <div class="col-md-6">
-              <label for="montant" class="form-label"><strong>Montant*</strong></label>
+              <label for="montant" class="form-label"><strong>Montant/m²*</strong></label>
               <input type="number" step="0.01" class="form-control" name="montant" id="montant" />
             </div>
           </div>

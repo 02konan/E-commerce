@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
-from programme.Creat_data import Creat_locale,Creat_Client,cret_User,Creat_Lotissement
+from programme.read_data import liste_client,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
+from programme.Creat_data import Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot
 from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
@@ -84,7 +84,6 @@ def index():
 
     return render_template('index.html', active_page='index')
 
-
 # @app.route('/api/liste_rapports')
 # def liste_rapports():
 #     uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
@@ -143,7 +142,6 @@ def api_realestate_dashboard():
 
 @app.route("/historique")
 def Page_Historique():
-    
     return render_template('historique.html', active_page='historique')
 
 # Gestion Foncier
@@ -183,19 +181,53 @@ def enregistrement_localite():
 @app.route('/ilots')
 @login_required
 def Page_ilots():
-    data=liste_ilots(session['agences'])
-    table=[]
+    data = liste_ilots(session['agences'])
+    lotis_id = read_idlotis(session['agences'])
+    table_idlotis = []
+    table = []
+
     for index in data:
         if not index:
             continue
-        information={
-            "lotissement": index[0] if len(index) > 0 else"" ,
-            "code_ilot": index[1] if len(index) > 1 else"" ,
-            "superficie": index[2] if len(index) > 2 else"" ,
-            "description": index[3] if len(index) > 3 else"" ,
+        # index is (ilot_id, lotissement_id, lotissement_name,
+        #           nom_ilot, superficie, statut, description)
+        information = {
+            "id": index[0] if len(index) > 0 else None,
+            "lotissement_id": index[1] if len(index) > 1 else None,
+            "lotissement": index[2] if len(index) > 2 else "",
+            "code_ilot": index[3] if len(index) > 3 else "",
+            "superficie": index[4] if len(index) > 4 else "",
+            "statut": index[5] if len(index) > 5 else "",
+            "description": index[6] if len(index) > 6 else "",
         }
         table.append(information)
-    return render_template('ilots.html', active_page='ilots',ilots=table)
+    
+    for i in lotis_id:
+        if not i:
+            continue
+        information_lotis = {
+            "lotissement_id": i[0] if len(i) > 0 else "",
+            "nom_lotissent": i[1] if len(i) > 1 else "",
+        }
+        table_idlotis.append(information_lotis)
+         
+    return render_template('ilots.html', active_page='ilots',ilots=table,id_lotis=table_idlotis)
+
+@app.route('/ilots', methods=['POST'])
+@login_required
+def enregistrement_ilots():
+    # this route should only be called via POST
+    if request.method == "POST":
+        id_ilot = request.form.get("id_ilot") or None
+        lotissement = request.form.get("lotissement_id")
+        superficie = request.form.get("superficie")
+        statut = request.form.get("statut")
+        description = request.form.get("description")
+        Creat_ilot(lotissement, superficie, statut, description, id_ilot)
+        app.logger.debug("Îlot enregistré/actualisé id=%s", id_ilot)
+    else:
+        app.logger.error("Unexpected method %s on /ilots", request.method)
+    return redirect(url_for('Page_ilots'))  
 
 @app.route('/Lotissement')
 @login_required
@@ -236,6 +268,7 @@ def Page_Lotissement():
 def enregistrement_lotissement():
     if request.method=="POST":
         id=request.form['id']
+        decoupage=request.form['decoupage']
         agences=session['agences']
         Localite=request.form['localite']
         Nom_Projet=request.form['nom_pojet']
@@ -243,7 +276,7 @@ def enregistrement_lotissement():
         Nombre_Lots=request.form['nombre']
         Status=request.form['status']
         Date=request.form['Date']
-        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences)
+        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,decoupage,id,agences)
     flash('Nouveau Lotissement ajouter avec success',"success")
     return redirect(url_for('Page_Lotissement'))
 
