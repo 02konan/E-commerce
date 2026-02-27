@@ -1,0 +1,159 @@
+{% extends 'index.html' %}
+{% block content %}
+<div id="ilots-content" class="content-section">
+  <div class="container-fluid p-4">
+    <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100" style="background-color: #2980b9;">
+      <i class="fas fa-th me-2"></i>Gestion des Îlots
+    </h2>
+
+    <!-- Search and Filter -->
+    <div class="card mb-4 border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
+            <input
+              id="champrecherche"
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par nom ilot, lotissement..."
+            />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-building me-2"></i>Lotissement</label>
+            <select class="form-select" id="filtre-lotissement">
+              <option value="">Tous</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
+            <button class="btn" style="background-color: #2980b9; color: white;" data-bs-toggle="modal" data-bs-target="#addIlotModal">
+              <i class="fas fa-plus me-2"></i>Ajouter Îlot
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Îlots Table -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header" style="background-color: #2980b9; border: none;">
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-th me-2"></i>Liste des Îlots</h5>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm" id="Table">
+            <thead style="background-color: #f8f9fa;">
+              <tr>
+                <th><i class="fas fa-building me-2"></i>Lotissement</th>
+                <th><i class="fas fa-hashtag me-2"></i>Code Îlot</th>
+                <th><i class="fas fa-expand me-2"></i>Superficie</th>
+                <th><i class="fas fa-info-circle me-2"></i>Description</th>
+                <th style="text-align: center;"><i class="fas fa-cog me-2"></i>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+                  {% for ilot in ilots %}
+                  <tr>
+                    <td>{{ ilot.lotissement|default('N/A') }}</td>
+                    <td><code>{{ ilot.code_ilot|default(ilot.id) }}</code></td>
+                    <td>{{ ilot.superficie|default(0) }} m²</td>
+                    <td>{{ ilot.description|default('-') }}</td>
+                    <td style="text-align: center;" class="text-nowrap">
+                      <a
+                      href="#"
+                        class="btn btn-sm btn-edit"
+                        style="background-color: #3498db; color: white;"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#addIlotModal"
+                        data-id="{{ ilot.id }}"
+                        data-nom="{{ ilot.nom_ilot|default(ilot.Nom) }}"
+                        data-superficie="{{ ilot.superficie }}"
+                        data-description="{{ ilot.description|default('') }}"
+                      >
+                        <i class="fas fa-edit me-1"></i>Modifier
+                    </a>
+                    <a
+                    href="#"
+                    class="btn btn-sm btn-edit"
+                    style="background-color: #125849; color: white;"
+                    data-bs-toggle="modal"
+                    data-bs-target="#ajoutModal"
+                   
+                  >
+                    <i class="fas fa-file-alt me-1"></i>Documents
+                  </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-4">
+          <ul class="pagination justify-content-center"></ul>
+        </nav>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Îlot Modal -->
+<div class="modal fade" id="addIlotModal" tabindex="-1" aria-labelledby="addIlotModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: #2980b9; color: white;">
+        <h5 class="modal-title text-white" id="addIlotModalLabel">
+          <i class="fas fa-plus-circle me-2"></i>Ajouter un nouvel Îlot
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="/ilot" method="POST" enctype="multipart/form-data">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="lotissement" class="form-label"><strong>Lotissement*</strong></label>
+              <select class="form-select" name="lotissement_id" id="lotissement" required>
+                <option value="">-- Sélectionner --</option>
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="nom_ilot" class="form-label"><strong>Nom Îlot*</strong></label>
+              <input type="text" class="form-control" name="nom_ilot" id="nom_ilot" required />
+            </div>
+          </div>
+
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <label for="superficie" class="form-label"><strong>Superficie (m²)*</strong></label>
+              <input type="number" step="0.01" class="form-control" name="superficie" id="superficie" required />
+            </div>
+            <div class="col-md-6">
+              <label for="statut" class="form-label"><strong>Statut</strong></label>
+              <select class="form-select" name="statut" id="statut">
+                <option value="Disponible">Disponible</option>
+                <option value="Vendu">Vendu</option>
+                <option value="Réservé">Réservé</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="mb-3">
+            <label for="description" class="form-label"><strong>Description</strong></label>
+            <textarea class="form-control" name="description" id="description" rows="3"></textarea>
+          </div>
+
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times me-1"></i>Annuler
+            </button>
+            <button type="submit" class="btn" style="background-color: #2980b9; color: white;">
+              <i class="fas fa-save me-1"></i>Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

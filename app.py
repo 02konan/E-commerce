@@ -177,14 +177,7 @@ def enregistrement_localite():
         Desciption=request.form['description']
         status=request.form['status']
         Creat_locale(Ville,Desciption,status,id,agences)
-        flash('Nouvelle Localite" ajouter avec success',"success")
-    # elif request.form['id'] is not None:
-    #     id=request.form['id']
-    #     agences=session['agences']
-    #     Ville=request.form['ville']
-    #     Desciption=request.form['description']
-    #     status=request.form['status']
-    #     Modifi_lotissement(nouveau_nom,nouvelle_superficie,nouveau_nombre,lotissement_id,agences)    
+        flash('Nouvelle Localite ajouter avec success',"success")
     return redirect(url_for('Page_localité'))
 
 @app.route('/ilots')
@@ -295,6 +288,11 @@ def enregistrement():
     Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse, email, date)
     flash("Client enregistré avec succès !", "success")
     return redirect(url_for('page_Client'))
+
+@app.route('/Ventes')
+@login_required
+def page_Ventes():
+    return render_template('Ventes.html', active_page='Ventes')
 
 # Administration
 @app.route('/rapports')
