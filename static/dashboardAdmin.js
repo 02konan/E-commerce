@@ -18,7 +18,7 @@ async function loadDashboardData() {
 
     } catch (error) {
         console.error('Erreur:', error);
-        showErrorNotification('Impossible de charger les données du dashboard immobilier');
+        // showErrorNotification('Impossible de charger les données du dashboard immobilier');
     }
 }
 

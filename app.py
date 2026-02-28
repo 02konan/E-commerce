@@ -175,7 +175,7 @@ def enregistrement_localite():
         Desciption=request.form['description']
         status=request.form['status']
         Creat_locale(Ville,Desciption,status,id,agences)
-        flash('Nouvelle Localite ajouter avec success',"success")
+    flash('Nouvelle Localite ajouter avec success',"success")
     return redirect(url_for('Page_localité'))
 
 @app.route('/ilots')
@@ -216,17 +216,18 @@ def Page_ilots():
 @app.route('/ilots', methods=['POST'])
 @login_required
 def enregistrement_ilots():
-    # this route should only be called via POST
     if request.method == "POST":
         id_ilot = request.form.get("id_ilot") or None
         lotissement = request.form.get("lotissement_id")
         superficie = request.form.get("superficie")
         statut = request.form.get("statut")
         description = request.form.get("description")
-        Creat_ilot(lotissement, superficie, statut, description, id_ilot)
-        app.logger.debug("Îlot enregistré/actualisé id=%s", id_ilot)
-    else:
-        app.logger.error("Unexpected method %s on /ilots", request.method)
+        result = Creat_ilot(lotissement, superficie, statut, description, id_ilot)
+        if result is not True:
+            # result contains an error message
+            flash(str(result), "danger")
+        else:
+            flash("Ilot enregistré avec succès.", "success")
     return redirect(url_for('Page_ilots'))  
 
 @app.route('/Lotissement')

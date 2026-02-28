@@ -167,22 +167,44 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie,Nombre_Lots, Status, Date
         return False
  
 def Creat_ilot(lotissement, superficie, statut, description, id=None):
-    """Create or update an ilot.
-
-    Arguments:
-        lotissement: id of the parent lotissement
-        superficie: numeric surface area
-        statut: status string
-        description: description text
-        id: optional ilot id for update
-    """
+   
     try:
+        # make sure superficies are treated as decimals for accurate comparison
+        superficie = Decimal(superficie)
         with connexion() as conn:
             with conn.cursor() as cursor:
                 existe = 0
                 if id is not None:
                     cursor.execute("SELECT COUNT(*) FROM ilots WHERE id = %s", (id,))
                     existe = cursor.fetchone()[0]
+
+                # Fetch lotissement total superficie
+                cursor.execute("SELECT superficie_totale FROM lotissements WHERE id = %s", (lotissement,))
+                lot_row = cursor.fetchone()
+                lot_sup = lot_row[0] if lot_row else None
+
+                # compute current sum of ilots for this lotissement (excluding current if updating)
+                if existe:
+                    cursor.execute("SELECT superficie FROM ilots WHERE id = %s", (id,))
+                    old_sup = cursor.fetchone()[0] or 0
+                    cursor.execute(
+                        "SELECT COALESCE(SUM(superficie),0) FROM ilots WHERE lotissement_id = %s AND id != %s",
+                        (lotissement, id),
+                    )
+                    sum_existing = cursor.fetchone()[0] or 0
+                    new_total = sum_existing + superficie
+                else:
+                    cursor.execute(
+                        "SELECT COALESCE(SUM(superficie),0) FROM ilots WHERE lotissement_id = %s",
+                        (lotissement,),
+                    )
+                    sum_existing = cursor.fetchone()[0] or 0
+                    new_total = sum_existing + superficie
+
+                # validate against lotissement superficie
+                if lot_sup is not None and new_total > lot_sup:
+                    # error condition: exceeding lotissement area
+                    return "Erreur: la somme des superficies des ilots dépasse celle du lotissement"
 
                 if existe:
                     sql = """
@@ -192,7 +214,6 @@ def Creat_ilot(lotissement, superficie, statut, description, id=None):
                     """
                     cursor.execute(sql, (superficie, statut, description, id))
                 else:
-                    # determine project name and agency for naming the new ilot
                     cursor.execute(
                         "SELECT nom_projet, agence_id FROM lotissements WHERE id = %s",
                         (lotissement,)
@@ -203,7 +224,6 @@ def Creat_ilot(lotissement, superficie, statut, description, id=None):
                     else:
                         nom_projet, agence_id = "LOT", None
 
-                    # compute sequential ilot number within the lotissement
                     cursor.execute(
                         "SELECT COUNT(*) FROM ilots WHERE lotissement_id = %s",
                         (lotissement,)
