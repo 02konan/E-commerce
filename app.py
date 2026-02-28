@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
-from programme.Creat_data import Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot
+from programme.read_data import liste_client,read_client,read_ilot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
+from programme.Creat_data import Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
@@ -178,6 +178,56 @@ def enregistrement_localite():
     flash('Nouvelle Localite ajouter avec success',"success")
     return redirect(url_for('Page_localité'))
 
+@app.route('/lots')
+@login_required
+def Page_lots():
+    # Fetch all ilots to allow selection
+    ilots_data = liste_ilots(session['agences'])
+    lots_table = []
+    ilots_table = []
+
+    # Process lots if table exists (we'll display lots for each ilot)
+    # For now, we'll just show ilots that can be subdivided into lots
+    for ilot in ilots_data:
+        if not ilot:
+            continue
+        lots_table.append({
+            "id": ilot[0] if len(ilot) > 0 else None,
+            "ilot_id": ilot[1] if len(ilot) > 1 else None,
+            "lotissement": ilot[2] if len(ilot) > 2 else "",
+            "nom_ilot": ilot[3] if len(ilot) > 3 else "",
+            "superficie": ilot[4] if len(ilot) > 4 else "",
+            "statut": ilot[5] if len(ilot) > 5 else "",
+            "description": ilot[6] if len(ilot) > 6 else "",
+        })
+
+    # Get all ilots for dropdown selection
+    for ilot in ilots_data:
+        if not ilot:
+            continue
+        ilots_table.append({
+            "ilot_id": ilot[0] if len(ilot) > 0 else "",
+            "nom_ilot": ilot[3] if len(ilot) > 3 else "",
+        })
+
+    return render_template('lots.html', active_page='lots', lots=lots_table, ilots=ilots_table)
+
+@app.route('/lots', methods=['POST'])
+@login_required
+def enregistrement_lots():
+    if request.method == "POST":
+        id_lot = request.form.get("id_lot") or None
+        ilot_id = request.form.get("id_ilot")
+        superficie = request.form.get("superficie")
+        statut = request.form.get("statut")
+        result = Creat_lot(ilot_id, superficie, statut, session['agences'], id_lot)
+        if result is not True:
+            # result contains an error message
+            flash(str(result), "danger")
+        else:
+            flash("Lot enregistré avec succès.", "success")
+    return redirect(url_for('Page_lots'))
+
 @app.route('/ilots')
 @login_required
 def Page_ilots():
@@ -326,7 +376,42 @@ def enregistrement():
 @app.route('/Ventes')
 @login_required
 def page_Ventes():
+    idlot=read_ilot(session['agences'])
+    idclient=read_client(session['agences'])
+    table_idlot=[]
+    table_idclient=[]
+    for d in idlot:
+            if not d:
+                continue
+            information = {
+                "id": d[0] if len(d) > 0 else "",
+                "numero": d[1] if len(d) > 1 else ""
+            }
+            table_idlot.append(information)
+    for d in idclient:
+            if not d:
+                continue
+            information = {
+                "id": d[0] if len(d) > 0 else "",
+                "nom": d[1] if len(d) > 1 else ""
+            }
+            table_idclient.append(information)        
+    return render_template('Ventes.html', active_page='ventes',lot=table_idlot,client=table_idclient)
+
+@app.route('/Ventes',methods=["POST"])
+@login_required
+def enregistrement_ventes():
+    if request.method==["POST"]:
+       lot_id=request.form['lot']
+       client_id=request.form['client']
+       prix_vente = request.form['montant']
+       date_vente = request.form['date']
+       agence_id=session['agences']
+       valeurrandom=random.randint(1000, 9999)
+       code_vente=f"VEN-{agence_id}-{valeurrandom}"
+    Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente)
     return render_template('Ventes.html', active_page='Ventes')
+
 
 # Administration
 @app.route('/rapports')

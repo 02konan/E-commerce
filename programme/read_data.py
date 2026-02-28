@@ -160,6 +160,33 @@ def read_idlotis(code_agence):
         print("Erreur générale :", e)
         return []   
 
+def read_ilot(code_agence):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id, numero_lot FROM lots WHERE agence_id=%s",(code_agence,))
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+        return []
+    except Exception as e:
+        print("Erreur générale :", e)
+        return []   
+
+def read_client(code_agence):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id, nom FROM clients WHERE agence_id=%s",(code_agence,))
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+        return []
+    except Exception as e:
+        print("Erreur générale :", e)
+        return []   
+
+
 def read_idlocalite(code_agence):
     try:
         with connexion() as conn:

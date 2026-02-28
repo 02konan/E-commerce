@@ -251,7 +251,96 @@ def Creat_ilot(lotissement, superficie, statut, description, id=None):
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
         return False
-   
+
+
+def Creat_lot(ilot_id, superficie, statut, agence_id, id=None):
+    """
+    Créer ou modifier un lot (subdivision d'un ilot).
+    Valide que la somme des superficies des lots ne dépasse pas celle de l'ilot.
+    """
+    try:
+        superficie = Decimal(superficie)
+        
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                existe = 0
+                if id is not None:
+                    cursor.execute("SELECT COUNT(*) FROM lots WHERE id = %s", (id,))
+                    existe = cursor.fetchone()[0]
+
+                # Fetch ilot total superficie
+                cursor.execute("SELECT superficie FROM ilots WHERE id = %s", (ilot_id,))
+                ilot_row = cursor.fetchone()
+                ilot_sup = ilot_row[0] if ilot_row else None
+
+                # Calculate sum of lots for this ilot (excluding current if updating)
+                if existe:
+                    cursor.execute("SELECT superficie FROM lots WHERE id = %s", (id,))
+                    old_sup = cursor.fetchone()[0] or 0
+                    cursor.execute(
+                        "SELECT COALESCE(SUM(superficie), 0) FROM lots WHERE ilot_id = %s AND id != %s",
+                        (ilot_id, id),
+                    )
+                    sum_existing = cursor.fetchone()[0] or 0
+                    new_total = sum_existing + superficie
+                else:
+                    cursor.execute(
+                        "SELECT COALESCE(SUM(superficie), 0) FROM lots WHERE ilot_id = %s",
+                        (ilot_id,),
+                    )
+                    sum_existing = cursor.fetchone()[0] or 0
+                    new_total = sum_existing + superficie
+
+                # Validate against ilot superficie
+                if ilot_sup is not None and new_total > ilot_sup:
+                    return f"Erreur: la somme des superficies des lots ({new_total}) dépasse celle de l'ilot ({ilot_sup})"
+
+                if existe:
+                    # Update existing lot
+                    sql = """
+                    UPDATE lots
+                    SET superficie=%s, statut=%s
+                    WHERE id=%s
+                    """
+                    cursor.execute(sql, (superficie, statut, id))
+                else:
+                    # Create new lot
+                    cursor.execute(
+                        "SELECT nom_ilot FROM ilots WHERE id = %s",
+                        (ilot_id,)
+                    )
+                    ilot_row = cursor.fetchone()
+                    nom_ilot = ilot_row[0] if ilot_row else "LOT"
+
+                    cursor.execute(
+                        "SELECT COUNT(*) FROM lots WHERE ilot_id = %s",
+                        (ilot_id,)
+                    )
+                    count = cursor.fetchone()[0] or 0
+                    nom_lot = f"{nom_ilot}-L{str(count+1).zfill(2)}"
+
+                    cursor.execute(
+                        """
+                        INSERT INTO lots
+                        (agence_id, ilot_id, nom_lot, superficie, statut)
+                        VALUES (%s, %s, %s, %s, %s)
+                        """,
+                        (
+                            agence_id,
+                            ilot_id,
+                            nom_lot,
+                            superficie,
+                            statut,
+                        ),
+                    )
+
+            conn.commit()
+            return True
+    except pymysql.MySQLError as e:
+        print(f"Erreur MySQL : {e}")
+        return False
+  
+
 def Creat_locale(Ville, Desciption, status, id, agences):
     try:
         with connexion() as conn:
@@ -311,7 +400,32 @@ def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email, date):
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
-  
+
+def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as curseur:
+                curseur.execute("SELECT COUNT(*) FROM ventes WHERE id = %s", (id,))
+                existe = curseur.fetchone()[0]
+
+                if existe:
+                    sql = """
+                    UPDATE ventes
+                    SET lot_id=%s,client_id=%s, prix_vente=%s, date_vente=%s, agence_id=%s, id=%s
+                    WHERE  id=%s
+                    """
+                    curseur.execute(sql,(lot_id, client_id, prix_vente,	date_vente,agence_id,id))
+                else:
+                    sql = """
+                    INSERT INTO clients (lot_id, client_id, prix_vente, date_vente, agence_id)
+                    VALUES (%s,%s, %s, %s, %s)
+                    """
+                    curseur.execute(sql, (lot_id, client_id, prix_vente,date_vente,agence_id))
+
+            conn.commit()
+    except pymysql.MySQLError as e:
+        print(f"Erreur MySQL : {e}")
+
 def cret_User(nom, email, role, agence, password, id=None):
     try:
         with connexion() as conn:

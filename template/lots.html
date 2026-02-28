@@ -1,0 +1,198 @@
+{% extends 'index.html' %}
+{% block content %}
+<div id="lots-content" class="content-section">
+  <div class="container-fluid p-4">
+    <div class="toast-container p-3 position-fixed top-0 end-0">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+            {% for category, message in messages %}
+                <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else 'danger' }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+                    <div class="d-flex">
+                        <div class="toast-body">
+                            {{ message }}
+                        </div>
+                        <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+                    </div>
+                </div>
+            {% endfor %}
+        {% endwith %}
+    </div>
+    
+    <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100" style="background-color: #27ae60;">
+      <i class="fas fa-cube me-2"></i>Gestion des Lots
+    </h2>
+    
+    <!-- Search and Filter -->
+    <div class="card mb-4 border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-6">
+            <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
+            <input
+              id="champrecherche"
+              type="text"
+              class="form-control"
+              placeholder="Rechercher par nom lot, ilot..."
+            />
+          </div>
+          <div class="col-md-3">
+            <label class="form-label"><i class="fas fa-th me-2"></i>Îlot</label>
+            <select class="form-select" id="filtre-ilot">
+              <option value="">Tous</option>
+            </select>
+          </div>
+          <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
+            <button class="btn" style="background-color: #27ae60; color: white;" data-bs-toggle="modal" data-bs-target="#addLotModal">
+              <i class="fas fa-plus me-2"></i>Ajouter Lot
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lots Table -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header" style="background-color: #27ae60; border: none;">
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-cube me-2"></i>Liste des Lots</h5>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-hover table-sm" id="Table">
+            <thead style="background-color: #f8f9fa;">
+              <tr>
+                <th><i class="fas fa-th me-2"></i>Îlot</th>
+                <th><i class="fas fa-hashtag me-2"></i>Nom Lot</th>
+                <th><i class="fas fa-expand me-2"></i>Superficie (m²)</th>
+                <th><i class="fas fa-filter me-1 fa-fw"></i>Statut</th>
+                <th style="text-align: center;"><i class="fas fa-cog me-2"></i>Actions</th>
+              </tr>
+            </thead>
+            <tbody>
+                  {% for lot in lots %}
+                  <tr>
+                    <td>{{ lot.nom_ilot|default('N/A') }}</td>
+                    <td><code>LOT-{{ loop.index }}</code></td>
+                    <td>{{ lot.superficie|default(0) }}</td>
+                    <td>{{ lot.statut|default('Disponible') }}</td>
+                    <td style="text-align: center;" class="text-nowrap">
+                      <a
+                        href="#"
+                        class="btn btn-sm btn-edit"
+                        style="background-color: #3498db; color: white;"
+                        type="button"
+                        data-bs-toggle="modal"
+                        data-bs-target="#addLotModal"
+                        data-id="{{ lot.id }}"
+                        data-ilot="{{ lot.ilot_id }}"
+                        data-superficie="{{ lot.superficie }}"
+                        data-statut="{{ lot.statut }}"
+                      >
+                        <i class="fas fa-edit me-1"></i>Modifier
+                      </a>
+                    </td>
+                  </tr>
+                  {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- Add/Edit Lot Modal -->
+<div class="modal fade" id="addLotModal" tabindex="-1" aria-labelledby="addLotModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-lg">
+    <div class="modal-content">
+      <div class="modal-header" style="background-color: #27ae60; color: white;">
+        <h5 class="modal-title text-white" id="addLotModalLabel">
+          <i class="fas fa-plus-circle me-2"></i>Ajouter un nouveau Lot
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body">
+        <form action="/lots" method="POST" enctype="multipart/form-data">
+          <div class="row mb-3">
+            <div class="col-md-6">
+              <input type="hidden" class="form-control" name="id_lot" id="id_lot"/>
+              <label for="ilot" class="form-label"><strong>Îlot*</strong></label>
+              <select class="form-select" name="id_ilot" id="ilot" required>
+                <option value="">-- Sélectionner --</option>
+                {%for ilot in ilots %}
+                <option value="{{ilot['ilot_id']}}">{{ilot['nom_ilot']}}</option>
+                {%endfor%}
+              </select>
+            </div>
+            <div class="col-md-6">
+              <label for="superficie" class="form-label"><strong>Superficie (m²)*</strong></label>
+              <input type="number" step="0.01" class="form-control" name="superficie" id="superficie" required />
+            </div>
+          </div>
+          <div class="row mb-3">
+            <div class="col-md-12">
+              <label for="statut" class="form-label"><strong>Statut</strong></label>
+              <select class="form-select" name="statut" id="statut">
+                <option value="Disponible">Disponible</option>
+                <option value="Réservé">Réservé</option>
+                <option value="Vendu">Vendu</option>
+              </select>
+            </div>
+          </div>
+          <div class="modal-footer">
+            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
+              <i class="fas fa-times me-1"></i>Annuler
+            </button>
+            <button type="submit" class="btn" style="background-color: #27ae60; color: white;">
+              <i class="fas fa-save me-1"></i>Enregistrer
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+  
+  // Filter table by ilot
+  document.getElementById('filtre-ilot').addEventListener('change', function() {
+    const selectedIlot = this.value;
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      if (!selectedIlot || row.cells[0].textContent.includes(selectedIlot)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+
+  // Search functionality
+  document.getElementById('champrecherche').addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+  });
+
+  // Populate edit modal with data-* attributes
+  document.querySelectorAll(".btn-edit").forEach(button => {
+    button.addEventListener("click", function () {
+      const id = this.dataset.id;
+      if (id) document.getElementById("id_lot").value = id;
+      if (this.dataset.ilot)
+        document.getElementById("ilot").value = this.dataset.ilot;
+      if (this.dataset.superficie)
+        document.getElementById("superficie").value = this.dataset.superficie;
+      if (this.dataset.statut)
+        document.getElementById("statut").value = this.dataset.statut;
+    });
+  });
+</script>
+
+{% endblock %}
