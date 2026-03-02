@@ -7,7 +7,7 @@
     <div class="card mb-4 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-8">
+          <div class="col-md-4">
             <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
             <input
               id="champrecherche"
@@ -16,9 +16,18 @@
               placeholder="Rechercher une vente..."
             />
           </div>
+          <div class="col-md-4">
+            <label class="form-label"><i class="fas fa-th me-2"></i>Îlot</label>
+            <select class="form-select" id="filtre-ilot">
+              <option value="">Tous</option>
+               {% for v in ventes %}
+                  <option value="{{ v.nom_ilot }}">{{ v.nom_ilot }}</option>
+                {% endfor %}
+            </select>
+          </div>
           <div class="col-md-4 d-flex justify-content-end align-items-end gap-2">
-           <button class="btn" style="background-color: #0F6735; color: white;" data-bs-toggle="modal" data-bs-target="#addClientModal"><i class="fas fa-shopping-cart me-2"></i> Ajouter une Vente</button>
-           <button class="btn" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-download me-2"></i>Exporter</button>
+           <button class="btn" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#addClientModal"><i class="fas fa-shopping-cart me-2"></i> Ajouter une Vente</button>
+           <!-- <button class="btn" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-download me-2"></i>Exporter</button> -->
           </div>
         </div>
       </div>
@@ -159,5 +168,31 @@
       document.getElementById("montant").value=this.dataset.montant
     })
   })
+  // Filter table by ilot
+  document.getElementById('filtre-ilot').addEventListener('change', function() {
+    const selectedIlot = this.value;
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      if (!selectedIlot || row.cells[3].textContent.includes(selectedIlot)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+
+  // Search functionality
+  document.getElementById('champrecherche').addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+  });
 </script>
 {% endblock %}

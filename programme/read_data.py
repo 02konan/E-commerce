@@ -10,15 +10,29 @@ def read_document(code_agence):
                     SELECT 
                         lotissements.nom_projet,
                         documents_lotissement.numero,
-                        documents_lotissement.type_document,
+                        CONCAT(documents_lotissement.type_document, '(lotissement)') AS type_document,
                         documents_lotissement.fichier_path,
                         documents_lotissement.created_at AS date_document
                     FROM documents_lotissement
                     JOIN lotissements 
                         ON lotissements.id = documents_lotissement.lotissement_id
-                    WHERE lotissements.agence_id = %s
+                    WHERE lotissements.agence_id =%s
+                    
+                    UNION ALL
+                    
+                    SELECT 
+                        lots.numero_lot,
+                        documents_lot.numero,
+                        CONCAT(documents_lot.type_document, '(lot)') AS type_document,
+                        documents_lot.fichier_path,
+                        documents_lot.created_at AS date_document
+                    FROM documents_lot
+                    JOIN lots 
+                        ON lots.id = documents_lot.lot_id
+                    WHERE lots.agence_id =%s;
+                    
                 """
-                cursor.execute(sql, (code_agence,))
+                cursor.execute(sql, (code_agence,code_agence,))
                 return cursor.fetchall()
     except Exception as e:
         print("Erreur :", e)

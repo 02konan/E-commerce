@@ -9,7 +9,7 @@
     <div class="card mb-4 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-6">
+          <div class="col-md-12">
             <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
             <input
               id="champrecherche"
@@ -18,7 +18,7 @@
               placeholder="Rechercher un document..."
             />
           </div>
-          <div class="col-md-3">
+          <!-- <div class="col-md-3">
             <label class="form-label"><i class="fas fa-th me-2"></i>Îlot</label>
             <select class="form-select" id="filtre-ilot">
               <option value="">Tous</option>
@@ -35,7 +35,7 @@
                   <option value="{{ ilot['nom_ilot'] }}">{{ ilot['nom_ilot'] }}</option>
                 {% endfor %}
             </select>
-          </div>
+          </div> -->
         </div>
       </div>
     </div>
@@ -45,18 +45,18 @@
         <h5 class="card-title mb-0 text-white"><i class="fas fa-users me-2"></i>Documents Enregistres </h5>
       </div>
       <div class="card-body">
-        <div class="table-responsive">
+        <div class="table-responsive"> 
           <table class="table table-hover table-sm" id="Table">
-            <thead style="background-color: #f8f9fa;">
+            <thead style="background-color: #f8f9fa;text-align: center;">
               <tr>
-                <th><i class="fas fa-id-card me-2"></i>Code</th>
-                <th><i class="fas fa-user me-2"></i>Nom du Document</th>
-                <th><i class="fas fa-phone me-2"></i>Type de Document</th>
-                <th><i class="fas fa-envelope me-2"></i>Date d'Enregistrement</th>
+                <th><i class="fas fa-file-alt me-2"></i>Documents</th>
+                <th><i class="fas fa-envelope me-2"></i>Type de Document</th>
+                <th><i class="fas fa-coins me-2"></i>Code</th>
+                <th><i class="fas fa-calendar me-2"></i>Date d'Enregistrement</th>
                 <th><i class="fas fa-cog me-2"></i>Actions</th>
               </tr>
             </thead>
-            <tbody id="table-rapports">
+            <tbody id="table-rapports" style="text-align: center;">
              
             </tbody>
           </table>

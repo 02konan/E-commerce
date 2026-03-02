@@ -44,7 +44,7 @@
             </select>
           </div>
           <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
-            <button class="btn" style="background-color: #0F6735; color: white;" data-bs-toggle="modal" data-bs-target="#addLotModal">
+            <button class="btn" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#addLotModal">
               <i class="fas fa-plus me-2"></i>Ajouter Lot
             </button>
           </div>
@@ -249,30 +249,20 @@
       </div>
 
       <div class="modal-body">
-        <form action="/lots/documents" method="POST" enctype="multipart/form-data">
+        <form action="/upload_document_lot" method="POST" enctype="multipart/form-data">
           <input type="hidden" name="lot_id" id="document_lot_id">
 
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-12">
               <label class="form-label"><strong>Type document*</strong></label>
-              <input type="text" class="form-control" name="type_document" required>
-            </div>
-
-            <div class="col-md-6">
-              <label class="form-label"><strong>Numéro*</strong></label>
-              <input type="text" class="form-control" name="numero" required>
+              <input type="text" class="form-control" name="nom_document" required>
             </div>
           </div>
 
           <div class="row mb-3">
-            <div class="col-md-6">
-              <label class="form-label"><strong>Date*</strong></label>
-              <input type="date" class="form-control" name="date_document" required>
-            </div>
-
-            <div class="col-md-6">
+            <div class="col-md-12">
               <label class="form-label"><strong>Fichier*</strong></label>
-              <input type="file" class="form-control" name="fichier_path" required>
+              <input type="file" class="form-control" name="fichier_document" required>
             </div>
           </div>
 

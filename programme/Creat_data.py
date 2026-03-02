@@ -1,7 +1,7 @@
 from programme.base_donnee import connexion
 import pymysql
 from decimal import Decimal
-def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Date, decoupage, id, agences):
+def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Date, id, agences):
     try:
         Superficie = Decimal(Superficie)
         Nombre_Lots = int(Nombre_Lots)
@@ -335,7 +335,7 @@ def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
                     VALUES (%s,%s, %s, %s, %s)
                     """
                     curseur.execute(sql, (lot_id, client_id, prix_vente,date_vente,agence_id))
-                    curseur.execute("UPDATE lots.statut='Vendu' JOIN ventes on lot.id=ventes.lot_id WHERE lots.id=%s",(lot_id))
+                    curseur.execute("UPDATE lots JOIN ventes on lots.id=ventes.lot_id SET lots.statut='Vendu' WHERE lots.id=%s",(lot_id,))
 
             conn.commit()
     except pymysql.MySQLError as e:
@@ -365,6 +365,19 @@ def cret_User(nom, email, role, agence, password, id=None):
                     """
                     curseur.execute(sql, (nom, email, role, agence, password))
                     print("Nouvel utilisateur inséré avec succès.")
+            conn.commit()
+    except pymysql.MySQLError as e:
+        print(f"Erreur MySQL : {e}")
+
+def Creat_document_lot(lot_id,nom_fichier, type_doc, code_doc):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as curseur:
+                sql = """
+                INSERT INTO documents_lot (lot_id, fichier_path, type_document,numero)
+                VALUES (%s, %s, %s, %s)
+                """
+                curseur.execute(sql, (lot_id,nom_fichier, type_doc, code_doc))
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")

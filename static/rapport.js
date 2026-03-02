@@ -7,10 +7,10 @@ document.addEventListener("DOMContentLoaded", () => {
   function ajouterLigneRapport(data) {
     const ligne = document.createElement("tr");
     ligne.innerHTML = `
-      <td>${data.projet}</td>
-      <td>${data.numero}</td>
+      <td><code>${data.projet}</code></td>
       <td>${data.type}</td>
-      <td>${data.date}</td>
+      <td><code>${data.numero}</code></td>
+      <td><code>${data.date}</code></td>
       <td>
         <a href="/telechargement/${encodeURIComponent(data.nom)}" class="btn btn-sm btn-outline-primary me-1">
           <i class="fas fa-download"></i>

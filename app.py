@@ -1,8 +1,9 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
-from programme.Creat_data import Creat_document,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
+from programme.Creat_data import Creat_document,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
+from werkzeug.utils import secure_filename
 from flask_cors import CORS
 from datetime import datetime,timedelta
 import threading
@@ -260,6 +261,31 @@ def enregistrement_lots():
             flash("Lot enregistré avec succès.", "success")
     return redirect(url_for('Page_lots'))
 
+@app.route('/upload_document_lot', methods=['POST'])
+def upload_document_lot():
+
+    file = request.files.get('fichier_document')
+    lot_id = request.form.get('lot_id')
+    document_type = request.form.get('nom_document')
+    
+    if not file:
+        flash("Aucun fichier envoyé.", "danger")
+    
+    if document_type is None:
+        flash("Veiller remplie le champs Type document.", "danger")
+    else:
+     code_doc = document_type[:3].upper()+ '-' + str(random.randint(1000, 9999))
+     nom_fichier = code_doc + '_' + secure_filename(file.filename)
+        
+     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+     filepath = os.path.join(UPLOAD_FOLDER, nom_fichier)
+     file.save(filepath)
+
+     Creat_document_lot(lot_id, nom_fichier, document_type, code_doc)
+
+     flash("Document téléchargé avec succès.", "success")
+    return redirect(url_for('Page_lots'))
+ 
 @app.route('/ilots')
 @login_required
 def Page_ilots():
@@ -351,7 +377,6 @@ def Page_Lotissement():
 def enregistrement_lotissement():
     if request.method=="POST":
         id=request.form['id']
-        decoupage=request.form['decoupage']
         agences=session['agences']
         Localite=request.form['localite']
         Nom_Projet=request.form['nom_pojet']
@@ -359,7 +384,7 @@ def enregistrement_lotissement():
         Nombre_Lots=request.form['nombre'] or 0
         Status=request.form['status']
         Date=request.form['Date']
-        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,decoupage,id,agences)
+        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences)
     flash('Nouveau Lotissement ajouter avec success',"success")
     return redirect(url_for('Page_Lotissement'))
 
@@ -385,6 +410,7 @@ def upload_document():
 
     flash("Document téléchargé avec succès.", "success")
     return redirect(url_for('Page_Lotissement'))
+
 #  Gestion Commerciale
 @app.route('/Client')
 @login_required

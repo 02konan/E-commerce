@@ -112,7 +112,8 @@
                      data-superficie="{{ l.superficie }}"
                      data-nombre_lots="{{ l.nombre_lots }}"
                      data-status="{{ l.status }}"
-                     data-date_lotis="{{ l.date_lotis }}">
+                     data-date_lotis="{{ l.date_lotis }}"
+                     >
                      <i class="fas fa-edit me-1"></i>Modifier
                   </a>
                   <!-- Documents -->
@@ -257,6 +258,15 @@
 
           <div class="row mb-3">
             <div class="col-md-6">
+              <label class="form-label"><strong>Localités*</strong></label>
+              <select class="form-select" name="localite" id="ville_edit" required>
+                <option value="" disabled selected>Choisir...</option>
+                {% for locale in idlocale %}
+                  <option value="{{ locale['id'] }}">{{ locale['ville'] }}</option>
+                {% endfor %}
+              </select>
+            </div>
+            <div class="col-md-6">
               <label class="form-label"><strong>Statut*</strong></label>
               <select class="form-select"
                       name="status" id="status_edit" required>
@@ -318,6 +328,7 @@
 document.querySelectorAll(".btn-edit").forEach(button=>{
   button.addEventListener("click",function(){
     document.getElementById("id_edit").value=this.dataset.id
+    document.getElementById("ville_edit").value=this.dataset.ville
     document.getElementById("nom_pojet_edit").value=this.dataset.projet
     document.getElementById("Superficie_edit").value=this.dataset.superficie
     document.getElementById("status_edit").value=this.dataset.status
