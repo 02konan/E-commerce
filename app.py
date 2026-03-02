@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
-from programme.read_data import liste_client,liste_ventes,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
-from programme.Creat_data import Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
+from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
+from programme.Creat_data import Creat_document,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
 from flask_cors import CORS
 from datetime import datetime,timedelta
@@ -9,11 +9,13 @@ import threading
 from functools import wraps
 import os
 import random
-import requests
+
 
 app = Flask(__name__, static_folder='static', template_folder='template')
 app.secret_key = '&é1234azerty'
 app.permanent_session_lifetime = timedelta(minutes=10)
+UPLOAD_FOLDER = "uploads"
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
 
 CORS(app)
 def init_session():
@@ -85,27 +87,67 @@ def index():
 
     return render_template('index.html', active_page='index')
 
-# @app.route('/api/liste_rapports')
-# def liste_rapports():
-#     uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
-#     uploads_list = sorted(os.listdir(uploads_dir), reverse=True)
-#     # base_list = read_raports(session['username'])
-#     # fichiers_base = {os.path.basename(row[0]) for row in base_list} if base_list else set()
-#     # uploads_list = [f for f in uploads_list if f in fichiers_base]
-#     # fichiers = []
-#     # for nom in uploads_list:
-#     #     if nom.endswith(".pdf"):
-#     #         type_rapport = "Présence" if "presence" in nom.lower() else "Absence"
-#     #         fichiers.append({
-#     #             "nom": nom,
-#     #             "type": type_rapport,
-#     #             "auteur": session['username'],
-#     #             "date": datetime.fromtimestamp(
-#     #                 os.path.getctime(os.path.join(uploads_dir, nom))
-#     #             ).strftime("%d-%m-%Y %H:%M")
-#     #         })
-#     # return jsonify(fichiers)
+@app.route('/api/liste_rapports')
+def liste_rapports():
+    try:
+        # Vérifier session
+        if 'agences' not in session:
+            return jsonify({"error": "Session expirée"}), 401
 
+        uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
+
+        # Vérifier si le dossier existe
+        if not os.path.exists(uploads_dir):
+            return jsonify([])
+
+        # Lire fichiers autorisés en base
+        base_list = read_document(session['agences'])
+        if not base_list:
+            return jsonify([])
+
+        fichiers = []
+       
+        for row in base_list:
+            # Support tuple ou dict
+            fichier_path = row['fichier_path'] if isinstance(row, dict) else row[3]
+            nom_projet   = row['nom_projet']    if isinstance(row, dict) else row[0]
+            numero       = row['numero']        if isinstance(row, dict) else row[1]
+            type_doc     = row['type_document'] if isinstance(row, dict) else row[2]
+            date_doc     = row['date_document'] if isinstance(row, dict) else row[4]
+            
+            if not fichier_path:
+                continue
+
+            # Chemin complet
+            chemin_complet = os.path.join(uploads_dir, os.path.basename(fichier_path))
+
+            # Vérifier que le fichier existe
+            if not os.path.exists(chemin_complet):
+                print(f"Fichier non trouvé : {chemin_complet}")
+                continue
+
+            fichiers.append({
+                "nom": os.path.basename(fichier_path),
+                "projet": nom_projet,
+                "numero": numero,
+                "type": type_doc,
+                "date": date_doc.strftime("%d-%m-%Y %H:%M") if date_doc else None
+            })
+            
+
+        # Tri décroissant par date
+        print(f"fichier_path en base : {fichier_path}")
+        print(f"chemin_complet cherché : {chemin_complet}")
+        print(f"uploads_dir : {uploads_dir}")
+
+
+        fichiers.sort(key=lambda x: x['date'] or '', reverse=True)
+
+        return jsonify(fichiers)
+
+    except Exception as e:
+        print("Erreur liste_rapports :", e)
+        return jsonify({"error": "Erreur serveur"}), 500
 # Generale
 @app.route('/api/realestate/dashboard', methods=['GET'])
 @login_required
@@ -139,7 +181,6 @@ def api_realestate_dashboard():
         return jsonify(data), 200
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
-
 
 @app.route("/historique")
 def Page_Historique():
@@ -333,6 +374,31 @@ def enregistrement_lotissement():
     flash('Nouveau Lotissement ajouter avec success',"success")
     return redirect(url_for('Page_Lotissement'))
 
+@app.route('/upload_document', methods=['POST'])
+def upload_document():
+
+    file = request.files.get('fichier_document')
+    lotissement_id = request.form.get('lotissement_id')
+    document_type = request.form.get('nom_document')
+    code_doc = document_type[:3].upper() + '-' + str(session['agences']) + '-' + str(random.randint(1000, 9999))
+
+    if not file:
+        return jsonify({"error": "Aucun fichier envoyé"}), 400
+
+    # ✅ Sécuriser le nom du fichier
+    from werkzeug.utils import secure_filename
+    nom_fichier = code_doc + '_' + secure_filename(file.filename)
+
+    # ✅ Sauvegarder physiquement le fichier D'ABORD
+    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+    filepath = os.path.join(UPLOAD_FOLDER, nom_fichier)
+    file.save(filepath)
+
+    # ✅ Sauvegarder le nom (string) en base, PAS l'objet file
+    Creat_document(lotissement_id, nom_fichier, document_type, code_doc)
+
+    flash("Document téléchargé avec succès.", "success")
+    return redirect(url_for('Page_Lotissement'))
 #  Gestion Commerciale
 @app.route('/Client')
 @login_required

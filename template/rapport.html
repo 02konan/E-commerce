@@ -1,339 +1,55 @@
-{% extends 'index.html' %} {% block content %}
-<div id="reports-content" class="content-section">
-  <div class="container-fluid p-4">
-<h2 class="mb-4 text-center p-3 bg-primary text-white rounded shadow-sm w-100">
-  Gestion des Rapports <span class="fw-normal">(Émargement & Présence)</span>
-</h2>
-    <div class="row mb-4">
-      <div class="col-md-12 mb-3">
-        <div class="card h-100">
-          <div class="card-body text-center">
-            <div class="report-icon mb-3">
-              <i class="fas fa-calendar-check"></i>
-            </div>
-            <h5 class="card-title">Rapport de présence</h5>
-            <p class="card-text text-muted">
-              Générez un rapport détaillé des présences par période
-            </p>
-            {% if session['role']|lower == 'admin' %}
-            <form method="get" id="form-fiche-presence" class="mt-4">
-              <div class="row g-3 justify-content-center">
-                <div class="col-md-5">
-                  <label for="date_debut" class="form-label"
-                    >Date de début</label
-                  >
-                  <input
-                    type="date"
-                    class="form-control"
-                    id="date_debut"
-                    name="date_debut"
-                    required
-                    aria-label="Date de début"
-                  />
-                </div>
+{% extends 'index.html' %}
+{% block content %}
 
-                <div class="col-md-5">
-                  <label for="date_fin" class="form-label">Date de fin</label>
-                  <input
-                    type="date"
-                    class="form-control"
-                    id="date_fin"
-                    name="date_fin"
-                    required
-                    aria-label="Date de fin"
-                  />
-                </div>
-
-                <div class="col-md-5">
-                  <label for="employeeId" class="form-label">Code Professeur</label>
-                  <input
-                    list="Matriucle"
-                    type="text"
-                    class="form-control"
-                    id="idEmploye"
-                    name="idEmploye"
-                    required
-                  />
-                  <datalist id="Matriucle">
-                    {% for resultat in user_id %}
-                    <option value="{{ resultat.Code}}"/>{{ resultat.Nom}}</option>
-                    {% endfor %}
-                  </datalist>
-                </div>
-                <div class="col-12 mt-3">
-                  <button 
-                    type="submit"
-                    class="btn btn-primary btn-generer px-4 py-2"
-                    id="btn-fiche-presence"
-                    onclick="location.reload();"
-                  >
-                    <i class="fas fa-file-pdf me-2"></i>Générer le rapport
-                  </button>
-                </div>
-              </div>
-              <div id="message-zone" class="mt-3"></div>
-            </form>
-            {% endif %}
-            {% if session['role']|lower == 'superadmin' %}
-            <form method="get" action="" id="form-fiche-presence" class="mt-4">
-              <div class="row g-3 justify-content-center">
-                <div class="col-md-5">
-                  <label for="date_debut" class="form-label"
-                    >Date de début</label
-                  >
-                  <input
-                    type="date"
-                    class="form-control"
-                    id="date_debut_admin"
-                    name="date_debut_admin"
-                    required
-                    aria-label="Date de début"
-                  />
-                </div>
-
-                <div class="col-md-5">
-                  <label for="date_fin" class="form-label">Date de fin</label>
-                  <input
-                    type="date"
-                    class="form-control"
-                    id="date_fin_admin"
-                    name="date_fin_admin"
-                    required
-                    aria-label="Date de fin"
-                  />
-                </div>
-
-                <div class="col-md-5">
-                  <label for="employeeId" class="form-label">Code Professeur</label>
-                  <input
-                    list="Matriucle"
-                    type="text"
-                    class="form-control"
-                    id="idEmploye_admin"
-                    name="idEmploye_admin"
-                    required
-                  />
-                  <datalist id="Matriucle">
-                    {% for resultat in all_user %}
-                    <option value="{{resultat.Code}}"/>{{resultat.Nom}}</option>
-                    {% endfor %}
-                  </datalist>
-                </div>
-                <div class="col-md-5">
-                  <label for="employeeId" class="form-label">Section</label>
-                  <select class="form-select" name="sectionid" id="sectionid">
-                    <option value="0">Tous</option>
-                   {% for section in sections %}
-                     <option value="{{ section.Identifiant }}">{{ section.Nom }}</option>
-                   {% endfor %}
-                  </select>
-                </div>
-                <div class="col-12 mt-3">
-                  <button
-                    type="submit"
-                    class="btn btn-primary btn-generer px-4 py-2"
-                    id="btn-fiche-presence-admin"
-                  >
-                    <i class="fas fa-file-pdf me-2"></i>Générer le rapport
-                  </button>
-                </div>
-              </div>
-              <div id="message-zone" class="mt-3"></div>
-            </form>
-            {% endif %}
+<div id="document-content" class="content-section">
+  <div id="toast-container"></div>
+  <div class="container-fluid">
+            <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100" style="background-color: #0F6735;">Gestion des Documents</h2>
+    <!-- Search and Filter -->
+    <div class="card mb-4 border-0 shadow-sm">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-8">
+            <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
+            <input
+              id="champrecherche"
+              type="text"
+              class="form-control"
+              placeholder="Rechercher un document..."
+            />
           </div>
         </div>
       </div>
-      <!-- <div class="col-md-3 mb-3">
-        <div class="card h-100">
-          <div class="card-body text-center">
-            <div class="report-icon mb-3">
-              <i class="fas fa-user-clock"></i>
-            </div>
-            <h5 class="card-title">Rapport de retards</h5>
-            <p class="card-text">
-              Analyser les retards par département et employé
-            </p>
-            <form
-              method="get"
-              class="row g-2 align-items-end mb-4"
-              id="form-fiche-retards"
-            >
-              <div class="col-auto">
-                <label for="date_debut" class="form-label mb-0"
-                  >Date début</label
-                >
-                <input
-                  type="date"
-                  class="form-control"
-                  id="date_debut_retard"
-                  name="date_debut_retard"
-                  required
-                />
-              </div>
-              <div class="col-auto">
-                <label for="date_fin" class="form-label mb-0">Date fin</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  id="date_fin_retard"
-                  name="date_fin_retard"
-                  required
-                />
-              </div>
-              <div class="col-auto">
-                <button
-                  id="btn-fiche-retards"
-                  type="submit"
-                  class="btn btn-primary btn-generer-fiche"
-                  onclick="location.reload();"
-                >
-                  Générer
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div> 
-      <div class="col-md-3 mb-3">
-        <div class="card h-100">
-          <div class="card-body text-center">
-            <div class="report-icon mb-3">
-              <i class="fas fa-user-times"></i>
-            </div>
-            <h5 class="card-title">Rapport d'absences</h5>
-            <p class="card-text">Suivre les absences et leurs justifications</p>
-            <form
-              method="get"
-              class="row g-2 align-items-end mb-4"
-              id="form-fiche-absences"
-            >
-              <div class="col-auto">
-                <label for="date_debut" class="form-label mb-0"
-                  >Date début</label
-                >
-                <input
-                  type="date"
-                  class="form-control"
-                  id="date_debut_absence"
-                  name="date_debut_absence"
-                  required
-                />
-              </div>
-              <div class="col-auto">
-                <label for="date_fin" class="form-label mb-0">Date fin</label>
-                <input
-                  type="date"
-                  class="form-control"
-                  id="date_fin_absence"
-                  name="date_fin_absence"
-                  required
-                />
-              </div>
-              <div class="col-auto">
-                <button
-                  id="btn-fiche-presence"
-                  type="submit"
-                  class="btn btn-primary btn-generer-fiche"
-                  onclick="location.reload();"
-                >
-                  Générer
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div> -->
-      <!-- <div class="col-md-6 mb-3">
-        <div class="card h-100">
-          <div class="card-body text-center">
-            <div class="report-icon mb-3">
-              <i class="fas fa-chart-line"></i>
-            </div>
-            <h5 class="card-title">Rapport personnalisé</h5>
-            <p class="card-text">
-              Créer un rapport avec des critères spécifiques
-            </p>
-            <form method="get" id="form-fiche-persornalise" action="">
-              <div class="row g-3 justify-content-center">
-                 <div class="col-md-5">
-                  <label for="date_debut" class="form-label"
-                    >Date de début</label
-                  >
-                  <input
-                    type="date"
-                    class="form-control"
-                    id="date_debut"
-                    name="date_debut"
-                    required
-                    aria-label="Date de début"
-                  />
-                </div>
-
-                <div class="col-md-5">
-                  <label for="date_fin" class="form-label">Date de fin</label>
-                  <input
-                    type="date"
-                    class="form-control"
-                    id="date_fin"
-                    name="date_fin"
-                    required
-                    aria-label="Date de fin"
-                  />
-                </div>
-                <div class="col-md-5">
-                  <label for="employeeId" class="form-label">Code Professeur</label>
-                  <input
-                    list="Matriucle"
-                    type="text"
-                    class="form-control"
-                    id="matricule"
-                    name="matricule"
-                    required
-                  />
-                  <datalist id="Matriucle">
-                    <option value="dcfdqc">rgzgzrgr</option>
-                  </datalist>
-                </div>
-                <div class="col-12 mt-3">
-                  <button
-                    type="submit"
-                    class="btn btn-primary btn-generer px-4 py-2"
-                    id="btn-fiche-personel"
-                    onclick="location.reload();"
-                  >
-                    <i class="fas fa-file-pdf me-2"></i>Générer le rapport
-                  </button>
-                </div>
-              </div>
-            </form>
-          </div>
-        </div>
-      </div> -->
     </div>
-    <div class="card">
-      <div class="card-header bg-white">
-        <h5 class="card-title mb-0">Rapports récents</h5>
+    <!-- Employees Table -->
+    <div class="card border-0 shadow-sm">
+      <div class="card-header" style="background-color: #0F6735; border: none;">
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-users me-2"></i>Documents Enregistres </h5>
       </div>
       <div class="card-body">
         <div class="table-responsive">
-          <table class="table">
-            <thead>
+          <table class="table table-hover table-sm" id="Table">
+            <thead style="background-color: #f8f9fa;">
               <tr>
-                <th>Nom</th>
-                <th>Type</th>
-                <th>Auteur</th>
-                <th>Date</th>
-                <th>Actions</th>
+                <th><i class="fas fa-id-card me-2"></i>Code</th>
+                <th><i class="fas fa-user me-2"></i>Nom du Document</th>
+                <th><i class="fas fa-phone me-2"></i>Type de Document</th>
+                <th><i class="fas fa-envelope me-2"></i>Date d'Enregistrement</th>
+                <th><i class="fas fa-cog me-2"></i>Actions</th>
               </tr>
             </thead>
             <tbody id="table-rapports">
-              <!-- Les fichiers seront insérés ici dynamiquement -->
+             
             </tbody>
           </table>
         </div>
+        <!-- Pagination -->
+        <nav aria-label="Page navigation" class="mt-4">
+          <ul class="pagination justify-content-center"></ul>
+        </nav>
       </div>
     </div>
   </div>
 </div>
+
 {% endblock %}

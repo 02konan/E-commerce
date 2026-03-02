@@ -76,6 +76,7 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
         conn.rollback()
         print(f"Erreur MySQL : {e}")
         return False
+
 def Creat_ilot(lotissement, superficie, statut, description, id=None):
    
     try:
@@ -161,7 +162,6 @@ def Creat_ilot(lotissement, superficie, statut, description, id=None):
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
         return False
-
 
 def Creat_lot(ilot_id, superficie, statut, agence_id, prix,id=None):
     """
@@ -250,8 +250,7 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix,id=None):
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
         return False
-  
-
+ 
 def Creat_locale(Ville, Desciption, status, id, agences):
     try:
         with connexion() as conn:
@@ -361,6 +360,19 @@ def cret_User(nom, email, role, agence, password, id=None):
                     """
                     curseur.execute(sql, (nom, email, role, agence, password))
                     print("Nouvel utilisateur inséré avec succès.")
+            conn.commit()
+    except pymysql.MySQLError as e:
+        print(f"Erreur MySQL : {e}")
+
+def Creat_document(lotissement_id,nom_fichier, type_doc, code_doc):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as curseur:
+                sql = """
+                INSERT INTO documents_lotissement (lotissement_id,fichier_path, type_document, numero)
+                VALUES (%s, %s, %s, %s)
+                """
+                curseur.execute(sql, (lotissement_id,nom_fichier, type_doc, code_doc))
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")

@@ -7,9 +7,9 @@ document.addEventListener("DOMContentLoaded", () => {
   function ajouterLigneRapport(data) {
     const ligne = document.createElement("tr");
     ligne.innerHTML = `
-      <td>Fiche d’émargement générée</td>
+      <td>${data.projet}</td>
+      <td>${data.numero}</td>
       <td>${data.type}</td>
-      <td>${data.auteur}</td>
       <td>${data.date}</td>
       <td>
         <a href="/telechargement/${encodeURIComponent(data.nom)}" class="btn btn-sm btn-outline-primary me-1">

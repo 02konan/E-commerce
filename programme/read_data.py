@@ -2,23 +2,26 @@ import pymysql
 from programme.base_donnee import connexion
 
 
-def read_raports(utilisateur_name):
+def read_document(code_agence):
     try:
         with connexion() as conn:
-            with conn.cursor() as cursor:
+            with conn.cursor(pymysql.cursors.DictCursor) as cursor:
                 sql = """
-                SELECT r.fichier, u.nom
-                FROM rapports r
-                JOIN utilisateurs u ON r.id_utilisateur = u.id
-                WHERE u.nom = %s
+                    SELECT 
+                        lotissements.nom_projet,
+                        documents_lotissement.numero,
+                        documents_lotissement.type_document,
+                        documents_lotissement.fichier_path,
+                        documents_lotissement.created_at AS date_document
+                    FROM documents_lotissement
+                    JOIN lotissements 
+                        ON lotissements.id = documents_lotissement.lotissement_id
+                    WHERE lotissements.agence_id = %s
                 """
-                cursor.execute(sql, (utilisateur_name,))
+                cursor.execute(sql, (code_agence,))
                 return cursor.fetchall()
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return []
     except Exception as e:
-        print("Erreur générale :", e)
+        print("Erreur :", e)
         return []
 
 def liste_lotis(code_agence):
