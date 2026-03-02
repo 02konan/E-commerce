@@ -82,9 +82,10 @@
 {% endif %} -->
 {% if session['role']|lower == 'superadmin' %}
 <div class="sidebar">
+  
   <div class="sidebar-header">
     <i class="fas fa-map-marked-alt"></i>
-    <span>Lotis Manager</span>
+    <span><strong>Tableau de bord</strong></span>
   </div>
 
   <ul class="sidebar-menu">
@@ -128,8 +129,8 @@
         </button>
       </form>
     </li>
-    <li class="{% if active_page == '' %}active{% endif %}">
-      <form action="" method="get" style="width:100%;">
+    <li class="{% if active_page == 'lots' %}active{% endif %}">
+      <form action="{{ url_for('Page_lots') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-th"></i> Lots
         </button>
@@ -137,13 +138,13 @@
     </li>
     <!-- Section 3: Gestion Commerciale -->
     <li class="sidebar-section-title"><i class="fas fa-briefcase me-2 "></i><Strong>Gestion Commerciale</Strong></li>
-    <!-- <li class="{% if active_page == 'Client' %}active{% endif %}">
+    <li class="{% if active_page == 'Client' %}active{% endif %}">
       <form action="{{ url_for('page_Client') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-users"></i> Clients
         </button>
       </form>
-    </li> -->
+    </li>
     <li class="{% if active_page == 'Ventes' %}active{% endif %}">
       <form action="{{ url_for('page_Ventes') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">

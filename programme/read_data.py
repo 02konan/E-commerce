@@ -101,6 +101,23 @@ def liste_localite(code_agence):
         print("Erreur MySQL :", e)
         return []
 
+def liste_lots(code_agence):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                sql = """
+                   SELECT nom_ilot,numero_lot,lots.superficie,lots.statut,lots.prix_total,lots.id
+                   FROM `lots`
+                   JOIN ilots ON lots.ilot_id=ilots.id
+                   JOIN agences ON lots.agence_id=agences.id
+                   WHERE agences.id=%s
+                """
+                cursor.execute(sql, (code_agence,))
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+        return []
+
 def liste_ilots(code_agence):
     """Return a list of ilots for the given agency.
 
@@ -123,6 +140,38 @@ def liste_ilots(code_agence):
                 FROM `ilots`
                 JOIN lotissements ON ilots.lotissement_id = lotissements.id
                 JOIN agences ON ilots.agence_id = agences.id
+                WHERE agences.id = %s;
+                """
+                cursor.execute(sql, (code_agence,))
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+        return []
+    except Exception as e:
+        print("Erreur générale :", e)
+        return []
+
+def liste_ventes(code_agence):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                sql = """
+                SELECT
+                    ventes.id,
+                    clients.nom AS client_nom,
+                    clients.prenom AS client_prenom,
+                    lots.numero_lot,
+                    ventes.prix_vente,
+                    ventes.date_vente,
+                    lots.superficie,
+                    lots.prix_total,
+                    ilots.nom_ilot,
+                    clients.code_client
+                FROM ventes
+                JOIN clients ON ventes.client_id = clients.id
+                JOIN lots ON ventes.lot_id = lots.id
+                JOIN agences ON ventes.agence_id = agences.id
+                JOIN ilots ON lots.ilot_id=ilots.id
                 WHERE agences.id = %s;
                 """
                 cursor.execute(sql, (code_agence,))
@@ -160,7 +209,7 @@ def read_idlotis(code_agence):
         print("Erreur générale :", e)
         return []   
 
-def read_ilot(code_agence):
+def read_idlot(code_agence):
     try:
         with connexion() as conn:
             with conn.cursor() as cursor:
@@ -173,11 +222,11 @@ def read_ilot(code_agence):
         print("Erreur générale :", e)
         return []   
 
-def read_client(code_agence):
+def read_idilot(code_agence):
     try:
         with connexion() as conn:
             with conn.cursor() as cursor:
-                cursor.execute("SELECT id, nom FROM clients WHERE agence_id=%s",(code_agence,))
+                cursor.execute("SELECT id, nom_ilot FROM ilots WHERE agence_id=%s AND statut='Disponible'",(code_agence,))
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
@@ -186,6 +235,18 @@ def read_client(code_agence):
         print("Erreur générale :", e)
         return []   
 
+def read_client(code_agence):
+    try:
+        with connexion() as conn:
+            with conn.cursor() as cursor:
+                cursor.execute("SELECT id, nom,prenom FROM clients WHERE agence_id=%s",(code_agence,))
+                return cursor.fetchall()
+    except pymysql.MySQLError as e:
+        print("Erreur MySQL :", e)
+        return []
+    except Exception as e:
+        print("Erreur générale :", e)
+        return []   
 
 def read_idlocalite(code_agence):
     try:

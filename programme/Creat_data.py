@@ -1,9 +1,7 @@
 from programme.base_donnee import connexion
 import pymysql
 from decimal import Decimal
-
-
-def Creat_Lotissement(Localite, Nom_Projet, Superficie,Nombre_Lots, Status, Date,decoupage, id, agences):
+def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Date, decoupage, id, agences):
     try:
         Superficie = Decimal(Superficie)
         Nombre_Lots = int(Nombre_Lots)
@@ -20,9 +18,8 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie,Nombre_Lots, Status, Date
 
                 existe = cursor.fetchone()
 
-              
                 if not existe:
-
+                    # Création du lotissement
                     sql_insert = """
                         INSERT INTO lotissements
                         (agence_id, localite_id, nom_projet,
@@ -34,39 +31,18 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie,Nombre_Lots, Status, Date
                         Superficie, Nombre_Lots, Status, Date
                     ))
 
-                    lotissement_id = cursor.lastrowid
-
+                    # Mise à jour de la superficie de la localité
                     cursor.execute("""
                         UPDATE localites
                         SET superficie_totale = COALESCE(superficie_totale, 0) + %s
                         WHERE id=%s
                     """, (Superficie, Localite))
 
-                    if Nombre_Lots > 0 and decoupage=="oui" :
-                        superficie_ilot = Superficie / Nombre_Lots
-
-                        for i in range(1, Nombre_Lots + 1):
-                            nom_ilot = f"{Nom_Projet}-I{str(i).zfill(2)}"
-
-                            cursor.execute("""
-                                INSERT INTO ilots
-                                (agence_id, lotissement_id,
-                                 nom_ilot, superficie, statut, description)
-                                VALUES (%s,%s,%s,%s,%s,%s)
-                            """, (
-                                agences,
-                                lotissement_id,
-                                nom_ilot,
-                                superficie_ilot,
-                                f"Disponible",
-                                f"Ilot du projet {Nom_Projet}"
-                            ))
-
                 else:
-
                     ancienne_superficie = existe[0]
                     ancien_nombre = existe[1]
 
+                    # Mise à jour du lotissement
                     cursor.execute("""
                         UPDATE lotissements
                         SET nom_projet=%s,
@@ -85,78 +61,13 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie,Nombre_Lots, Status, Date
                         agences
                     ))
 
+                    # Ajustement de la superficie de la localité
                     difference = Superficie - ancienne_superficie
-
                     cursor.execute("""
                         UPDATE localites
                         SET superficie_totale = COALESCE(superficie_totale, 0) + %s
                         WHERE id=%s
                     """, (difference, Localite))
-
-                    cursor.execute("""
-                        SELECT id FROM ilots
-                        WHERE lotissement_id=%s
-                        ORDER BY id ASC
-                    """, (id,))
-
-                    ilots_existants = cursor.fetchall()
-                    total_existants = len(ilots_existants)
-
-                    if Nombre_Lots == 0:
-                        cursor.execute("""
-                            DELETE FROM ilots
-                            WHERE lotissement_id=%s
-                        """, (id,))
-
-                    else:
-                        superficie_ilot = Superficie / Nombre_Lots
-
-                        if Nombre_Lots > total_existants:
-                            for i in range(total_existants + 1, Nombre_Lots + 1):
-                                nom_ilot = f"{Nom_Projet}-I{str(i).zfill(2)}"
-
-                                cursor.execute("""
-                                    INSERT INTO ilots
-                                    (agence_id, lotissement_id,
-                                     nom_ilot, superficie, description)
-                                    VALUES (%s,%s,%s,%s,%s)
-                                """, (
-                                    agences,
-                                    id,
-                                    nom_ilot,
-                                    superficie_ilot,
-                                    f"Ilot du projet {Nom_Projet}"
-                                ))
-
-                        elif Nombre_Lots < total_existants:
-                            ids_to_delete = ilots_existants[Nombre_Lots:]
-                            for ilot in ids_to_delete:
-                                cursor.execute(
-                                    "DELETE FROM ilots WHERE id=%s",
-                                    (ilot[0],)
-                                )
-
-                        cursor.execute("""
-                            SELECT id FROM ilots
-                            WHERE lotissement_id=%s
-                            ORDER BY id ASC
-                        """, (id,))
-
-                        ilots_final = cursor.fetchall()
-
-                        for index, ilot in enumerate(ilots_final, start=1):
-                            nom_ilot = f"{Nom_Projet}-I{str(index).zfill(2)}"
-
-                            cursor.execute("""
-                                UPDATE ilots
-                                SET nom_ilot=%s,
-                                    superficie=%s
-                                WHERE id=%s
-                            """, (
-                                nom_ilot,
-                                superficie_ilot,
-                                ilot[0]
-                            ))
 
             conn.commit()
             return True
@@ -165,7 +76,6 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie,Nombre_Lots, Status, Date
         conn.rollback()
         print(f"Erreur MySQL : {e}")
         return False
- 
 def Creat_ilot(lotissement, superficie, statut, description, id=None):
    
     try:
@@ -253,7 +163,7 @@ def Creat_ilot(lotissement, superficie, statut, description, id=None):
         return False
 
 
-def Creat_lot(ilot_id, superficie, statut, agence_id, id=None):
+def Creat_lot(ilot_id, superficie, statut, agence_id, prix,id=None):
     """
     Créer ou modifier un lot (subdivision d'un ilot).
     Valide que la somme des superficies des lots ne dépasse pas celle de l'ilot.
@@ -299,10 +209,10 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, id=None):
                     # Update existing lot
                     sql = """
                     UPDATE lots
-                    SET superficie=%s, statut=%s
+                    SET superficie=%s, statut=%s, prix_total=%s
                     WHERE id=%s
                     """
-                    cursor.execute(sql, (superficie, statut, id))
+                    cursor.execute(sql, (superficie, statut, prix, id))
                 else:
                     # Create new lot
                     cursor.execute(
@@ -322,8 +232,8 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, id=None):
                     cursor.execute(
                         """
                         INSERT INTO lots
-                        (agence_id, ilot_id, nom_lot, superficie, statut)
-                        VALUES (%s, %s, %s, %s, %s)
+                        (agence_id, ilot_id, numero_lot, superficie, statut, prix_total)
+                        VALUES (%s, %s, %s, %s, %s, %s)
                         """,
                         (
                             agence_id,
@@ -331,6 +241,7 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, id=None):
                             nom_lot,
                             superficie,
                             statut,
+                            prix
                         ),
                     )
 
@@ -417,7 +328,7 @@ def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
                     curseur.execute(sql,(lot_id, client_id, prix_vente,	date_vente,agence_id,id))
                 else:
                     sql = """
-                    INSERT INTO clients (lot_id, client_id, prix_vente, date_vente, agence_id)
+                    INSERT INTO ventes (lot_id, client_id, prix_vente, date_vente, agence_id)
                     VALUES (%s,%s, %s, %s, %s)
                     """
                     curseur.execute(sql, (lot_id, client_id, prix_vente,date_vente,agence_id))

@@ -28,57 +28,79 @@
         <span class="visually-hidden">Chargement...</span>
       </div>
     </div>
-    <nav class="navbar navbar-expand-lg navbar-light bg-white shadow p-3 mb-5 bg-body-tertiary rounded">
-      <div class="container-fluid">
-        <button id="sidebar-toggle" class="btn">
-          <i class="fas fa-bars"></i>
+    <nav class="navbar navbar-expand-lg navbar-white bg-white shadow p-3 rounded">
+  <div class="container-fluid">
+
+    <!-- Partie gauche (vide ou logo si tu veux) -->
+    <div class="d-flex align-items-center">
+      <!-- Tu peux mettre un logo ici -->
+    </div>
+
+    <!-- Barre de recherche centrée -->
+    <form class="d-flex mx-auto" style="width: 40%;">
+      <div class="input-group">
+        <input 
+          class="form-control" 
+          type="search" 
+          placeholder="Rechercher..." 
+          aria-label="Search"
+        >
+        <button class="btn btn-success" type="submit">
+          Rechercher
         </button>
-        <div class="d-flex align-items-center ms-auto">
-          <div class="dropdown">
-            <button
-              class="btn dropdown-toggle d-flex align-items-center"
-              type="button"
-              id="dropdownMenuButton"
-              data-bs-toggle="dropdown"
-              aria-expanded="false"
-            >
-              <div class="avatar me-2">
-                <img
-                  src="static\images\icons8-test-account-96.png"
-                  alt="Admin"
-                />
-              </div>
-              <span>{{ session['username'] }}</span>
-            </button>
-            <ul
-              class="dropdown-menu dropdown-menu-end"
-              aria-labelledby="dropdownMenuButton"
-            >
-              <li>
-                <a class="dropdown-item" href="#"
-                  ><i class="fas fa-user me-2"></i> Profil</a
-                >
-              </li>
-              <!-- <li><a class="dropdown-item" href="{{ url_for('intf_Parametres') }}"><i class="fas fa-cog me-2"></i> Paramètres</a></li>
-                        <li><hr class="dropdown-divider"></li> -->
-              <li>
-                <a class="dropdown-item" href="/logout" id="dropdown-logout"
-                  ><i class="fas fa-sign-out-alt me-2"></i> Déconnexion</a
-                >
-              </li>
-            </ul>
-          </div>
-        </div>
-      <!-- <form class="d-flex" role="search">
-        <input class="form-control me-2" type="search" placeholder="Search" aria-label="Search"/>
-        <button class="btn btn-outline-success" type="submit">Search</button>
-      </form> -->
       </div>
-    </nav>
-    <!-- Sous-barre pour combler le vide -->
-    <!-- <div class="bg-white" style="min-height: 8px;">
-      Tu peux ajouter ici du texte, des liens ou laisser vide pour juste combler l'espace 
-    </div> -->
+    </form>
+
+    <!-- Section droite : notifications + profil -->
+    <div class="d-flex align-items-center">
+
+      <!-- Icône notification -->
+      <button class="btn position-relative me-3">
+        <i class="fas fa-bell fa-lg"></i>
+        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
+          3
+        </span>
+      </button>
+
+      <!-- Menu utilisateur -->
+      <div class="dropdown">
+        <button
+          class="btn dropdown-toggle d-flex align-items-center"
+          type="button"
+          id="dropdownMenuButton"
+          data-bs-toggle="dropdown"
+          aria-expanded="false"
+        >
+          <div class="avatar me-2">
+            <img
+              src="static/images/icons8-test-account-96.png"
+              alt="Admin"
+              class="rounded-circle"
+              width="35"
+              height="35"
+            />
+          </div>
+          <span>{{ session['username'] }}</span>
+        </button>
+
+        <ul class="dropdown-menu dropdown-menu-end">
+          <li>
+            <a class="dropdown-item" href="#">
+              <i class="fas fa-user me-2"></i> Profil
+            </a>
+          </li>
+          <li>
+            <a class="dropdown-item" href="/logout" id="dropdown-logout">
+              <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+            </a>
+          </li>
+        </ul>
+      </div>
+
+    </div>
+
+  </div>
+</nav>
     <div id="dashboard">
       {%include "Sidebar.html"%}
         <div class="main-content">

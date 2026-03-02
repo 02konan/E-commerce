@@ -1,7 +1,7 @@
 /* Variables */
 :root {
-    --primary-color: #1f618d;
-    --primary-color-light: #eef2ff;
+    --primary-color: #0F6735;
+    --primary-color-light: #fffff;
     --secondary-color: #3f37c9;
     --success-color: #4caf50;
     --danger-color: #f44336;
@@ -18,7 +18,7 @@
   /* General Styles */
   body {
     font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
-    background-color: #f4f4f5;
+    background-color: #f5f5f5;
     color: #333;
   }
   #toast-container {
@@ -49,7 +49,6 @@
   .primary-color {
     color: var(--primary-color);
   }
-  
   /* Login Page */
   #login-page {
     background-color: #f5f7fb;
@@ -65,7 +64,7 @@
     top: 0;
     left: 0;
     height: 100%;
-    background-color: #1b3e2b;
+    background-color: #0F6735;
     color: #fff;
     transition: transform 0.3s ease, width 0.3s ease;
     z-index: 1000;

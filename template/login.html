@@ -8,14 +8,15 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <style>
         :root {
-            --primary-color: #2980b9;
-            --secondary-color: #34495e;
+            --primary-color: #27ae60;
+            --secondary-color: #c0392b;
             --success-color: #27ae60;
-            --danger-color: #e74c3c;
+            --danger-color: #c0392b;
+            --background-color: #ffffff;
         }
         
         body {
-            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            background: #ffffff;
             min-height: 100vh;
             display: flex;
             align-items: center;
@@ -25,7 +26,7 @@
         
         .login-container {
             width: 100%;
-            max-width: 450px;
+            max-width: 500px;
             perspective: 1000px;
         }
         
@@ -39,10 +40,11 @@
         }
         
         .login-header {
-            background: linear-gradient(135deg, #2980b9 0%, #1e5f91 100%);
-            color: white;
+            background: white;
+            color: #27ae60;
             padding: 40px 30px;
             text-align: center;
+            text-shadow: 1px 1px 2px rgba(0, 0, 0, 0.2);
         }
         
         .login-header i {
@@ -89,9 +91,9 @@
         }
         
         .form-control:focus {
-            border-color: #2980b9;
-            box-shadow: 0 0 0 0.2rem rgba(41, 128, 185, 0.1);
-            background-color: #f8fbff;
+            border-color: #27ae60;
+            box-shadow: 0 0 0 0.2rem rgba(39, 174, 96, 0.1);
+            background-color: #f0fdf4;
         }
         
         .form-control::placeholder {
@@ -104,7 +106,7 @@
         }
         
         .btn-login {
-            background: linear-gradient(135deg, #2980b9 0%, #1e5f91 100%);
+            background: #27ae60;
             border: none;
             border-radius: 8px;
             padding: 12px;
@@ -117,8 +119,8 @@
         
         .btn-login:hover {
             transform: translateY(-2px);
-            box-shadow: 0 8px 20px rgba(41, 128, 185, 0.3);
-            color: white;
+            box-shadow: 0 8px 20px rgba(39, 174, 96, 0.4);
+            color: #27ae60;
         }
         
         .btn-login:active {
@@ -182,7 +184,7 @@
         
         .feature-item i {
             display: block;
-            color: #2980b9;
+            color: #27ae60;
             font-size: 1.3rem;
             margin-bottom: 5px;
         }
@@ -208,8 +210,10 @@
         <div class="login-card">
             <!-- Header -->
             <div class="login-header">
-                <i class="fas fa-map-marked-alt"></i>
-                <h1>Lotis Manager</h1>
+                <img src="static/images/logo.jpeg" 
+                  alt="Logo Entreprise" 
+                  class="img-fluid" 
+                  style="max-height: 100px;">
                 <p>Plateforme de Gestion Fonciere</p>
             </div>
 
@@ -219,7 +223,7 @@
                     <!-- Username Field -->
                     <div class="mb-3">
                         <label for="username" class="form-label">
-                            <i class="fas fa-user me-2" style="color: #2980b9;"></i>Nom d'utilisateur
+                            <i class="fas fa-user me-2" style="color: #27ae60;"></i>Nom d'utilisateur
                         </label>
                         <input
                             type="text"
@@ -234,7 +238,7 @@
                     <!-- Password Field -->
                     <div class="mb-3">
                         <label for="password" class="form-label">
-                            <i class="fas fa-lock me-2" style="color: #2980b9;"></i>Mot de passe
+                            <i class="fas fa-lock me-2" style="color: #27ae60;"></i>Mot de passe
                         </label>
                         <input
                             type="password"
@@ -264,24 +268,22 @@
                         <i class="fas fa-sign-in-alt me-2"></i>Connexion
                     </button>
                 </form>
-
-                <!-- Features -->
-                <div class="login-features">
+                <div class="login-features text-center mb-4">
                     <div class="feature-item">
                         <i class="fas fa-shield-alt"></i>
-                        <span>Sécurisé</span>
+                        Sécurité renforcée
                     </div>
                     <div class="feature-item">
-                        <i class="fas fa-bolt"></i>
-                        <span>Rapide</span>
+                        <i class="fas fa-users"></i>
+                        Gestion multi-utilisateurs
                     </div>
                     <div class="feature-item">
-                        <i class="fas fa-chart-line"></i>
-                        <span>Efficace</span>
+                        <i class="fas fa-cogs"></i>
+                        Personnalisation avancée
                     </div>
                 </div>
+                
             </div>
-
             <!-- Footer -->
             <div class="login-footer">
                 <p><i class="fas fa-copyright me-1"></i> 2026 Gestion Foncière. Tous droits réservés.</p>

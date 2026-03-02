@@ -1,85 +1,152 @@
 <div id="dashboard-content" class="content-section">
-  <div class="container-fluid">
+  <div class="container-fluid py-4">
+     <div class="row mb-4">
 
-    <div class="row mb-4">
-      <!-- Nombre de biens -->
-      <div class="col-md-3 mb-3">
-        <div class="card stat-card border-0 shadow-sm" style="background-color: #2980b9; border-left: 4px solid #1a5276;">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="card-subtitle mb-1" style="color: rgba(255,255,255,0.8);">Lots</h6>
-                <h3 class="card-title mb-0 text-white" id="dash_properties-count">0</h3>
-              </div>
-              <div class="stat-icon" style="background: rgba(255,255,255,0.15);">
-                <i class="fas fa-building text-white" style="font-size: 2rem;"></i>
-              </div>
-            </div>
+  <!-- Localite -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-primary border-0 shadow-lg border-start border-4 border-primary">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Localite</h5>
+            <h3 class="card-title mb-0" id="dash_localite-count">0</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-building fs-3"></i>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Taux d'occupation -->
-      <div class="col-md-3 mb-3">
-        <div class="card stat-card border-0 shadow-sm" style="background-color: #3498db; border-left: 4px solid #1a5276;">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="card-subtitle mb-1" style="color: rgba(255,255,255,0.8);">Taux d'occupation</h6>
-                <h3 class="card-title mb-0 text-white" id="dash_occupancy-rate">0%</h3>
-              </div>
-              <div class="stat-icon" style="background: rgba(255,255,255,0.15);">
-                <i class="fas fa-chart-pie text-white" style="font-size: 2rem;"></i>
-              </div>
-            </div>
-            <div class="progress mt-3" style="height: 5px; background-color: rgba(255,255,255,0.3);">
-              <div id="dash_bar-occupancy" class="progress-bar" role="progressbar" style="width: 0%; background-color: rgba(255,255,255,0.8);"></div>
-            </div>
+  <!-- Ilot -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-info border-0 shadow-lg border-start border-4 border-info">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Ilot</h5>
+            <h3 class="card-title mb-0" id="dash_ilot-count">0</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-chart-pie fs-3"></i>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Nombre de locataires -->
-      <div class="col-md-3 mb-3">
-        <div class="card stat-card border-0 shadow-sm" style="background-color: #1f618d; border-left: 4px solid #0a3d62;">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="card-subtitle mb-1" style="color: rgba(255,255,255,0.8);">Clients</h6>
-                <h3 class="card-title mb-0 text-white" id="dash_tenants-count">0</h3>
-              </div>
-              <div class="stat-icon" style="background: rgba(255,255,255,0.15);">
-                <i class="fas fa-user-friends text-white" style="font-size: 2rem;"></i>
-              </div>
-            </div>
+  <!-- Clients -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-success border-0 shadow-lg border-start border-4 border-success">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Clients</h5>
+            <h3 class="card-title mb-0" id="dash_tenants-count">0</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-user-friends fs-3"></i>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
-      <!-- Revenus mensuels -->
-      <div class="col-md-3 mb-3">
-        <div class="card stat-card border-0 shadow-sm" style="background-color: #2874a6; border-left: 4px solid #1a4853;">
-          <div class="card-body">
-            <div class="d-flex justify-content-between align-items-center">
-              <div>
-                <h6 class="card-subtitle mb-1" style="color: rgba(255,255,255,0.8);">Revenu mensuel</h6>
-                <h3 class="card-title mb-0 text-white" id="dash_monthly-income">0 €</h3>
-              </div>
-              <div class="stat-icon" style="background: rgba(255,255,255,0.15);">
-                <i class="fas fa-euro-sign text-white" style="font-size: 2rem;"></i>
-              </div>
-            </div>
+  <!-- Revenu mensuel -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-danger border-0 shadow-lg border-start border-4 border-danger">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Revenu mensuel</h5>
+            <h3 class="card-title mb-0" id="dash_monthly-income">0 €</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-euro-sign fs-3"></i>
           </div>
         </div>
       </div>
+    </div>
+  </div>
 
     </div>
+    <div class="row mb-4">
 
+  <!-- Lotissement -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-primary border-0 shadow-lg border-start border-4 border-primary">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Projet de Lotissement</h5>
+            <h3 class="card-title mb-0" id="dash_properties-count">0</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-building fs-3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lots -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-info border-0 shadow-lg border-start border-4 border-info">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Lots</h5>
+            <h3 class="card-title mb-0" id="dash_occupancy-rate">0%</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-chart-pie fs-3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Clients -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-success border-0 shadow-lg border-start border-4 border-success">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Ventes</h5>
+            <h3 class="card-title mb-0" id="dash_sales-count">0</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-shopping-cart fs-3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Revenu Annuel -->
+  <div class="col-md-3 mb-3">
+    <div class="card text-white bg-danger border-0 shadow-lg border-start border-4 border-danger">
+      <div class="card-body">
+        <div class="d-flex justify-content-between align-items-center">
+          <div>
+            <h5 class="card-subtitle mb-1 text-white-50">Revenu Annuel</h5>
+            <h3 class="card-title mb-0" id="dash_annual-income">0 €</h3>
+          </div>
+          <div class="bg-white bg-opacity-25 p-3 rounded">
+            <i class="fas fa-euro-sign fs-3"></i>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+    </div>
     <div class="row mb-4">
       <div class="col-md-6 mb-3">
         <div class="card border-0 shadow-sm">
-          <div class="card-header" style="background-color: #2980b9; border: none;">
-            <h5 class="card-title mb-0 text-white">Revenus mensuels / Loyers</h5>
+          <div class="card-header" style="background-color: #f8f9fa; border: none;">
+            <h5 class="card-title mb-0 text-dark">Revenus mensuels</h5>
           </div>
           <div class="card-body">
             <canvas id="dash_revenueChart" height="200"></canvas>
@@ -88,13 +155,13 @@
       </div>
       <div class="col-md-6 mb-3">
         <div class="card border-0 shadow-sm">
-          <div class="card-header" style="background-color: #3498db; border: none; display: flex; justify-content: space-between; align-items: center;">
-            <h5 class="card-title mb-0 text-white">Dernières activités</h5>
+          <div class="card-header" style="background-color: #f8f9fa; border: none; display: flex; justify-content: space-between; align-items: center;">
+            <h5 class="card-title mb-0 text-dark">Dernières activités</h5>
             <button class="btn btn-sm btn-danger">Voir tout</button>
           </div>
           <div class="card-body p-0">
             <ul class="list-group list-group-flush" id="dash_recent-transactions-list">
-              <li class="list-group-item text-center text-muted py-4">
+              <li class="list-group-item text-center text-muted py-2">
                 <i class="fas fa-inbox fa-2x mb-2"></i>
                 <p class="mb-0">Aucune activité récente</p>
               </li>
@@ -103,11 +170,11 @@
         </div>
       </div>
     </div>
-
+    
     <div class="row">
       <div class="col-12">
         <div class="card border-0 shadow-sm">
-          <div class="card-header" style="background-color: #1f618d; border: none;">
+          <div class="card-header" style="background-color: #0F6735; border: none;">
             <h5 class="card-title mb-0 text-white">Propriétés récentes</h5>
           </div>
           <div class="card-body p-0">
@@ -134,6 +201,5 @@
         </div>
       </div>
     </div>
-
   </div>
 </div>
