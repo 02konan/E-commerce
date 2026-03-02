@@ -96,11 +96,9 @@ def liste_rapports():
 
         uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
 
-        # Vérifier si le dossier existe
         if not os.path.exists(uploads_dir):
             return jsonify([])
 
-        # Lire fichiers autorisés en base
         base_list = read_document(session['agences'])
         if not base_list:
             return jsonify([])
@@ -108,7 +106,6 @@ def liste_rapports():
         fichiers = []
        
         for row in base_list:
-            # Support tuple ou dict
             fichier_path = row['fichier_path'] if isinstance(row, dict) else row[3]
             nom_projet   = row['nom_projet']    if isinstance(row, dict) else row[0]
             numero       = row['numero']        if isinstance(row, dict) else row[1]
@@ -118,10 +115,8 @@ def liste_rapports():
             if not fichier_path:
                 continue
 
-            # Chemin complet
             chemin_complet = os.path.join(uploads_dir, os.path.basename(fichier_path))
 
-            # Vérifier que le fichier existe
             if not os.path.exists(chemin_complet):
                 print(f"Fichier non trouvé : {chemin_complet}")
                 continue
@@ -133,12 +128,6 @@ def liste_rapports():
                 "type": type_doc,
                 "date": date_doc.strftime("%d-%m-%Y %H:%M") if date_doc else None
             })
-            
-
-        # Tri décroissant par date
-        print(f"fichier_path en base : {fichier_path}")
-        print(f"chemin_complet cherché : {chemin_complet}")
-        print(f"uploads_dir : {uploads_dir}")
 
 
         fichiers.sort(key=lambda x: x['date'] or '', reverse=True)
@@ -223,11 +212,11 @@ def enregistrement_localite():
 @app.route('/lots')
 @login_required
 def Page_lots():
-    # Fetch all ilots to allow selection
     ilots_data = liste_ilots(session['agences'])
     lots_data = liste_lots(session['agences'])
     lots_table = []
     ilots_table = []
+    
 
     for lot in lots_data:
         if not lot:
@@ -385,16 +374,13 @@ def upload_document():
     if not file:
         return jsonify({"error": "Aucun fichier envoyé"}), 400
 
-    # ✅ Sécuriser le nom du fichier
     from werkzeug.utils import secure_filename
     nom_fichier = code_doc + '_' + secure_filename(file.filename)
 
-    # ✅ Sauvegarder physiquement le fichier D'ABORD
     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
     filepath = os.path.join(UPLOAD_FOLDER, nom_fichier)
     file.save(filepath)
 
-    # ✅ Sauvegarder le nom (string) en base, PAS l'objet file
     Creat_document(lotissement_id, nom_fichier, document_type, code_doc)
 
     flash("Document téléchargé avec succès.", "success")
@@ -497,8 +483,7 @@ def enregistrement_ventes():
        valeurrandom=random.randint(1000, 9999)
        code_vente=f"VEN-{agence_id}-{valeurrandom}"
     Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente)
-    return render_template('Ventes.html', active_page='Ventes')
-
+    return redirect(url_for("page_Ventes"))
 
 # Administration
 @app.route('/rapports')

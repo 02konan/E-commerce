@@ -317,6 +317,8 @@ def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
             with conn.cursor() as curseur:
                 curseur.execute("SELECT COUNT(*) FROM ventes WHERE id = %s", (id,))
                 existe = curseur.fetchone()[0]
+                curseur.execute("SELECT id,statut FROM lots WHERE id=%s",(lot_id))
+               
 
                 if existe:
                     sql = """
@@ -325,12 +327,15 @@ def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
                     WHERE  id=%s
                     """
                     curseur.execute(sql,(lot_id, client_id, prix_vente,	date_vente,agence_id,id))
+                   
+                    
                 else:
                     sql = """
                     INSERT INTO ventes (lot_id, client_id, prix_vente, date_vente, agence_id)
                     VALUES (%s,%s, %s, %s, %s)
                     """
                     curseur.execute(sql, (lot_id, client_id, prix_vente,date_vente,agence_id))
+                    curseur.execute("UPDATE lots.statut='Vendu' JOIN ventes on lot.id=ventes.lot_id WHERE lots.id=%s",(lot_id))
 
             conn.commit()
     except pymysql.MySQLError as e:

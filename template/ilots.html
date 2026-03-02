@@ -37,6 +37,9 @@
             <label class="form-label"><i class="fas fa-building me-2"></i>Lotissement</label>
             <select class="form-select" id="filtre-lotissement">
               <option value="">Tous</option>
+               {% for l in id_lotis %}
+                  <option value="{{ l['nom_lotissent'] }}">{{ l['nom_lotissent'] }}</option>
+                {% endfor %}
             </select>
           </div>
           <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
@@ -57,7 +60,7 @@
       <div class="card-body">
         <div class="table-responsive">
           <table class="table table-hover table-sm" id="Table">
-            <thead style="background-color: #f8f9fa;">
+            <thead style="background-color: #f8f9fa;text-align: center;">
               <tr>
                 <th><i class="fas fa-building me-2"></i>Lotissement</th>
                 <th><i class="fas fa-hashtag me-2"></i>Code Îlot</th>
@@ -69,7 +72,7 @@
             </thead>
             <tbody>
               {% for ilot in ilots %}
-              <tr>
+              <tr style="text-align: center;">
                 <td>{{ ilot.lotissement|default('N/A') }}</td>
                 <td><code>{{ ilot.code_ilot|default(ilot.id) }}</code></td>
                 <td>{{ ilot.superficie|default(0) }} m²</td>
@@ -120,7 +123,7 @@
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
       <div class="modal-body">
-        <form action="/ilots/ajout" method="POST">
+        <form action="/ilots" method="POST">
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Lotissement*</strong></label>
@@ -257,6 +260,32 @@
   </div>
 </div>
 <script>
+  // Filter table by ilot
+  document.getElementById('filtre-lotissement').addEventListener('change', function() {
+    const selectedIlot = this.value;
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      if (!selectedIlot || row.cells[0].textContent.includes(selectedIlot)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+
+  // Search functionality
+  document.getElementById('champrecherche').addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+  });
 document.querySelectorAll(".btn-edit").forEach(button => {
   button.addEventListener("click", function () {
     // remplir le modal de modification

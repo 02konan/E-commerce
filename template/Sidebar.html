@@ -98,13 +98,13 @@
         </button>
       </form>
     </li>
-    <li class="{% if active_page == 'historique' %}active{% endif %}">
+    <!-- <li class="{% if active_page == 'historique' %}active{% endif %}">
       <form action="{{ url_for('Page_Historique') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
           <i class="fas fa-clock"></i> Historique
         </button>
       </form>
-    </li>
+    </li> -->
 
     <!-- Section 2: Gestion Fonciere -->
     <li class="sidebar-section-title"><i class="fas fa-city me-2"></i><strong>Gestion Fonciere</strong></li>
@@ -165,7 +165,7 @@
     <li class="{% if active_page == 'rapports' %}active{% endif %}">
       <form action="{{ url_for('intf_rapports') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
-          <i class="fas fa-file-alt"></i> Rapports
+          <i class="fas fa-file-alt"></i> Documents
         </button>
       </form>
     </li>

@@ -216,7 +216,7 @@ def read_idlot(code_agence):
     try:
         with connexion() as conn:
             with conn.cursor() as cursor:
-                cursor.execute("SELECT id, numero_lot FROM lots WHERE agence_id=%s",(code_agence,))
+                cursor.execute("SELECT lots.id, numero_lot FROM lots WHERE lots.agence_id=%s AND lots.statut='Disponible'",(code_agence,))
                 return cursor.fetchall()
     except pymysql.MySQLError as e:
         print("Erreur MySQL :", e)
