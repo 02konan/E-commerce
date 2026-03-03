@@ -100,7 +100,7 @@ function updateRecentTransactions(transactions) {
             </div>
             <div class="text-end">
                 <div>${tx.amount ? tx.amount + 'fr' : ''}</div>
-                <div class="small text-muted">${tx.description || ''}</div>
+                <div class=""><code>${tx.description || ''}</code></div>
             </div>
         `;
         list.appendChild(li);

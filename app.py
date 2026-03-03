@@ -147,6 +147,8 @@ def api_realestate_dashboard():
         data_card=Card_data()
         if data_card:
             total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite=data_card
+            
+
             return jsonify(
                 {
                  "success": True,
@@ -158,35 +160,22 @@ def api_realestate_dashboard():
                  "lot_count":total_lot,
                  "sales_count":total_ventes,
                  "vente_count":total_revenue,
-                #  "recent_transactions": [
-                # {"title": derniere_activite[0]+""+derniere_activite[0], "description": derniere_activite[0], "date": derniere_activite[0], "amount": derniere_activite[0]},
-                # {"title": derniere_activite[0], "description": derniere_activite[0], "date": derniere_activite[0], "amount": derniere_activite[0]},
-                # {"title": derniere_activite[0], "description": derniere_activite[0], "date": derniere_activite[0], "amount": derniere_activite[0]}
-                # ]
-                }
-            )
-          
-            #  data = {
-            # "success": True,
-            # "properties_count": total_lotissement,
-            # "occupancy_rate": 76,
-            # "tenants_count": total_clients,  
-            # "monthly_income": total_ventes,
-            # "monthly_labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-            # "monthly_values": [1000, 1200, 1500, 2000, 1800, 2950],
-            # "recent_transactions": [
-            #     {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
-            #     {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120},
-            #     {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
-            #     {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120}
-            # ],
-            # "properties": [
-            #     {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-            #     {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
-            #     {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-            #     {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
-            # ]
-            # }
+                 "recent_transactions": [
+                       {
+                            "title": f" {r[1]} {r[2]}",
+                            "description": f"Lot N°{r[3]} - {r[6]} m²",
+                            "date": (r[5]).strftime("%d-%m-%Y"),
+                            "amount": r[4]
+                        }
+                         for r in derniere_activite
+                       ],
+                 "properties": [
+                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
+                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
+            ]
+                })
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
