@@ -138,6 +138,7 @@ def liste_rapports():
     except Exception as e:
         print("Erreur liste_rapports :", e)
         return jsonify({"error": "Erreur serveur"}), 500
+
 # Generale
 @app.route('/api/realestate/dashboard', methods=['GET'])
 @login_required
@@ -146,7 +147,7 @@ def api_realestate_dashboard():
     try:
         data_card=Card_data()
         if data_card:
-            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite=data_card
+            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite,propriete=data_card
             
 
             return jsonify(
@@ -170,11 +171,15 @@ def api_realestate_dashboard():
                          for r in derniere_activite
                        ],
                  "properties": [
-                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
-                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
-            ]
+                     {
+                         "ilot": p[0],
+                         "number": p[1],
+                         "surface": p[2],
+                         "status": p[3],
+                         "price": p[4]
+                     }
+                     for p in propriete
+                 ]
                 })
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -384,7 +389,7 @@ def enregistrement_lotissement():
     if request.method=="POST":
         id=request.form['id']
         agences=session['agences']
-        Localite=request.form['localite']
+        Localite=request.form['localite'] or None
         Nom_Projet=request.form['nom_pojet']
         Superficie=request.form['Superficie']
         Nombre_Lots=request.form['nombre'] or 0

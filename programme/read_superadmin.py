@@ -25,20 +25,27 @@ def Card_data():
             activite_sql="""
             SELECT
             ventes.id,
-clients.nom AS client_nom,
-clients.prenom AS client_prenom,
-lots.numero_lot,
- ventes.prix_vente,
-ventes.date_vente,
-lots.superficie
-FROM ventes
-JOIN clients ON ventes.client_id = clients.id
-JOIN lots ON ventes.lot_id = lots.id
-JOIN agences ON ventes.agence_id = agences.id
-JOIN ilots ON lots.ilot_id=ilots.id
-ORDER BY ventes.id DESC
+            clients.nom AS client_nom,
+            clients.prenom AS client_prenom,
+            lots.numero_lot,
+            ventes.prix_vente,
+            ventes.date_vente,
+            lots.superficie
+            FROM ventes
+            JOIN clients ON ventes.client_id = clients.id
+            JOIN lots ON ventes.lot_id = lots.id
+            JOIN agences ON ventes.agence_id = agences.id
+            JOIN ilots ON lots.ilot_id=ilots.id
+            ORDER BY ventes.id DESC
             """
             
+            propriete_sql="""
+                 SELECT nom_ilot,numero_lot,lots.superficie,lots.statut,lots.prix_total,lots.id
+                   FROM `lots`
+                   JOIN ilots ON lots.ilot_id=ilots.id
+                   ORDER BY lots.id DESC
+                   Limit 10
+               """
            
             # --- Exécution ---
             cursor.execute(Localité_sql)
@@ -68,6 +75,9 @@ ORDER BY ventes.id DESC
             cursor.execute(activite_sql)
             derniere_activite = cursor.fetchall()
 
+            cursor.execute(propriete_sql)
+            propriete = cursor.fetchall()
+
             return (
                 total_localité,
                 total_ilots,
@@ -77,15 +87,16 @@ ORDER BY ventes.id DESC
                 total_ventes,
                 total_Prevision,
                 total_revenue,
-                derniere_activite
+                derniere_activite,
+                propriete
             )
 
     except Exception as e:
         print("Erreur lors de la lecture des données du tableau de bord (Admin) :", e)
-        return (0, 0, 0, [], 0, 0, 0, 0)
+        return (0, 0, 0,0, 0, 0, 0,0, [], [])
     except pymysql.MySQLError as e:
         print("Erreur lors de la lecture des données sql :", e)
-        return (0, 0, 0, [], 0, 0, 0, 0)
+        return (0, 0, 0,0, 0, 0, 0,0, [], [])
 
 def read_admin_presence():
     try:

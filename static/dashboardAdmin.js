@@ -120,12 +120,11 @@ function updatePropertiesTable(properties) {
     properties.forEach(p => {
         const tr = document.createElement('tr');
         tr.innerHTML = `
-            <td>${p.id || ''}</td>
-            <td>${p.address || ''}</td>
-            <td>${p.type || ''}</td>
-            <td>${p.surface || ''}</td>
-            <td>${p.status || ''}</td>
-            <td>${p.rent ? p.rent + 'franc' : ''}</td>
+            <td>${p.ilot || ''}</td>
+            <td>${p.number || ''}</td>
+            <td><code>${p.surface ? p.surface + ' m²' : ''}</code></td>
+            <td class="text-${p.status === 'Disponible' ? 'success' : p.status === 'Vendu' ? 'danger' : 'primary'}">${p.status || ''}</td>
+            <td>${p.price ? p.price + ' fr' : ''}</td>
         `;
         tbody.appendChild(tr);
     });
