@@ -127,7 +127,7 @@ def liste_lots(code_agence):
                    FROM `lots`
                    JOIN ilots ON lots.ilot_id=ilots.id
                    JOIN agences ON lots.agence_id=agences.id
-                   WHERE agences.id=%s
+                   WHERE agences.id=%s and vendu=0
                 """
                 cursor.execute(sql, (code_agence,))
                 return cursor.fetchall()

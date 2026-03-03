@@ -27,10 +27,15 @@ function updateStatistics(data) {
     animateCounter('dash_properties-count', data.properties_count || 0);
     animateCounter('dash_tenants-count', data.tenants_count || 0);
     animateCounter('dash_monthly-income', data.monthly_income || 0);
+    animateCounter('dash_ilot-count', data.ilot_count || 0);
+    animateCounter('dash_localite-count', data.localite_count || 0);
+    animateCounter('dash_lot-count', data.lot_count|| 0);
+    animateCounter('dash_sales-count', data.sales_count|| 0);
+    animateCounter('dash_vente-count', data.vente_count|| 0);
 
-    const occupancy = typeof data.occupancy_rate === 'number' ? data.occupancy_rate : 0;
-    document.getElementById('dash_occupancy-rate').textContent = `${occupancy}%`;
-    updateProgressBar('dash_bar-occupancy', occupancy);
+    // const occupancy = typeof data.occupancy_rate === 'number' ? data.occupancy_rate : 0;
+    // document.getElementById('dash_occupancy-rate').textContent = `${occupancy}%`;
+    // updateProgressBar('dash_bar-occupancy', occupancy);
 }
 
 // Fonction pour animer les compteurs
@@ -38,7 +43,7 @@ function animateCounter(elementId, targetValue) {
     const element = document.getElementById(elementId);
     if (!element) return;
     
-    const duration = 1000; // 1 seconde
+    const duration = 3000; // 1 seconde
     const startValue = parseInt(element.textContent) || 0;
     const startTime = performance.now();
     

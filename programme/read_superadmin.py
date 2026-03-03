@@ -1,179 +1,83 @@
 import pymysql
 from programme.base_donnee import connexion
 
-def read_data_Admin():
+def Card_data():
     data_base = connexion()
     try:
         with data_base.cursor() as cursor:
-            # --- Total employés ---
-            sql1 = """
-         SELECT COUNT(Distinct matricule) AS total_employes
-         FROM employe;
-        """
 
-            # --- Présents aujourd’hui ---
-            sql2 = """
-         SELECT COUNT(*) AS nb_presences
-         FROM (
-         SELECT p.IDEmploye
-         FROM pointages p
-         INNER JOIN pointeuse pt ON pt.idPointeuse = p.idPointeuse
-         INNER JOIN section s ON s.idPointeuse = pt.idPointeuse
-         WHERE DATE(p.date_pointage) = CURRENT_DATE()
-         GROUP BY p.IDEmploye
-         HAVING COUNT(*) >= 2
-         ) AS liste_presences;
-         """
+            Localité_sql = """SELECT COUNT(Distinct id) AS total_localite FROM localites;"""
+           
+            ilot_sql = """SELECT COUNT(Distinct id) AS total_ilots FROM ilots;"""
             
-            # --- Retardataires aujourd’hui ---
-            sql3 = """
-         SELECT COUNT(*) AS nb_retardataires
-         FROM (
-         SELECT 
-         p.IDEmploye,
-         MIN(TIME(p.date_pointage)) AS heure_arrivee_reelle,
-         pr.heure_arrivee AS heure_cours
-         FROM pointages p
-         JOIN Programme pr 
-         ON pr.professeur_code = p.IDEmploye
-         AND pr.jour = p.jour_pointage
-         JOIN section s ON s.idPointeuse = p.idPointeuse
-         WHERE p.Status = 'Arrivée enregistrée' 
-         AND DATE(p.date_pointage) = CURRENT_DATE()
-         AND p.IDEmploye IS NOT NULL
-         GROUP BY p.IDEmploye, pr.heure_arrivee
-         HAVING heure_arrivee_reelle > pr.heure_arrivee
-         ) AS retardataires;
-         """
+            lot_sql = """ SELECT COUNT(Distinct id) AS total_lots FROM lots;"""
+            
+            Client_sql =""" SELECT COUNT(Distinct id) AS total_clients FROM clients;"""
 
-            # --- Absents aujourd’hui ---
-            sql4 = """
- SELECT COUNT(*) AS nb_absents
- FROM Programme pr
- LEFT JOIN pointages p 
-       ON p.IDEmploye = pr.professeur_code
-      AND DATE(p.date_pointage) = CURRENT_DATE()
- WHERE pr.jour =
-    CASE DAYOFWEEK(CURRENT_DATE())
-        WHEN 2 THEN 'Lundi'
-        WHEN 3 THEN 'Mardi'
-        WHEN 4 THEN 'Mercredi'
-        WHEN 5 THEN 'Jeudi'
-        WHEN 6 THEN 'Vendredi'
-        WHEN 7 THEN 'Samedi'
-        WHEN 1 THEN 'Dimanche'
-    END
-  AND p.IDEmploye IS NULL;
-"""
+            lotissment_sql = """ SELECT COUNT(Distinct id) AS total_lotissements FROM lotissements;"""
 
-            # --- Activité récente ---
-            sql5 = """
-SELECT DISTINCT e.Nom, p.date_pointage, p.Status,s.NomSection
-FROM pointages p
-JOIN empreintes e ON p.IDEmploye = e.IDEmploye
-JOIN pointeuse pt ON pt.idPointeuse = p.idPointeuse
-JOIN section s ON s.idPointeuse = pt.idPointeuse
-ORDER BY p.date_pointage DESC
-LIMIT 8;
-"""
+            ventes_sql =""" SELECT COUNT(Distinct id) AS total_ventes FROM ventes;"""
 
-            # --- Employés actifs du mois ---
-            sql6_mois = """
-SELECT COUNT(DISTINCT sous.IDEmploye) AS employes_actifs_mois
-FROM (
-        SELECT p.IDEmploye
-        FROM pointages p
-        JOIN empreintes e ON e.IDEmploye = p.IDEmploye
-        WHERE YEAR(p.date_pointage) = YEAR(CURRENT_DATE())
-            AND MONTH(p.date_pointage) = MONTH(CURRENT_DATE())
-        GROUP BY p.IDEmploye, DATE(p.date_pointage)
-        HAVING COUNT(p.date_pointage) >= 2
-) AS sous;
-"""
-
-            # --- Jours travaillés du mois ---
-            sql7_mois = """
-            SELECT COUNT(*) AS nb_absents_mois
-FROM Programme pr
-WHERE EXISTS (
-        SELECT 1 
-        FROM pointages p2
-        WHERE p2.jour_pointage = pr.jour
-          AND YEAR(p2.date_pointage) = YEAR(CURRENT_DATE())
-          AND MONTH(p2.date_pointage) = MONTH(CURRENT_DATE())
-    )
-    AND NOT EXISTS (
-        SELECT 1
-        FROM pointages p
-        WHERE p.IDEmploye = pr.professeur_code
-          AND p.jour_pointage = pr.jour
-          AND YEAR(p.date_pointage) = YEAR(CURRENT_DATE())
-          AND MONTH(p.date_pointage) = MONTH(CURRENT_DATE())
-    );
-"""
-
-            # --- Retardataires du mois ---
-            sql8_mois = """
-SELECT COUNT(*) AS employes_retard_mois
-FROM (
-    SELECT
-        p.IDEmploye,
-        DATE(p.date_pointage) AS jour,
-        MIN(TIME(p.date_pointage)) AS heure_arrivee_reelle,
-        pr.heure_arrivee AS heure_programme
-    FROM pointages p
-    JOIN Programme pr
-        ON pr.professeur_code = p.IDEmploye
-       AND pr.jour = p.jour_pointage
-    WHERE 
-        YEAR(p.date_pointage) = YEAR(CURRENT_DATE())
-        AND MONTH(p.date_pointage) = MONTH(CURRENT_DATE())
-        AND p.Status = 'Arrivée enregistrée'
-        AND p.IDEmploye IS NOT NULL
-    GROUP BY 
-        p.IDEmploye,
-        DATE(p.date_pointage),
-        pr.heure_arrivee
-    HAVING 
-        heure_arrivee_reelle > heure_programme
-) AS retards;
-
-"""
+            Prevision_sql ="""SELECT SUM(prix_total) AS Previsions FROM lots;"""
+            
+            revenue_sql = """SELECT SUM(prix_vente) AS Revenu FROM ventes;"""
+            
+            activite_sql="""
+            SELECT
+            ventes.id,
+clients.nom AS client_nom,
+clients.prenom AS client_prenom,
+lots.numero_lot,
+ ventes.prix_vente,
+ventes.date_vente,
+lots.superficie
+FROM ventes
+JOIN clients ON ventes.client_id = clients.id
+JOIN lots ON ventes.lot_id = lots.id
+JOIN agences ON ventes.agence_id = agences.id
+JOIN ilots ON lots.ilot_id=ilots.id
+ORDER BY ventes.id DESC
+            """
+            
            
             # --- Exécution ---
-            cursor.execute(sql1)
-            total_employes = cursor.fetchone()[0]
+            cursor.execute(Localité_sql)
+            total_localité = cursor.fetchone()[0]
 
-            cursor.execute(sql2)
-            total_Presents = cursor.fetchone()[0]
+            cursor.execute(ilot_sql)
+            total_ilots = cursor.fetchone()[0]
 
-            cursor.execute(sql3)
-            total_retard = cursor.fetchone()[0]
+            cursor.execute(lot_sql)
+            total_lot = cursor.fetchone()[0]
 
-            cursor.execute(sql4)
-            total_absents = cursor.fetchone()[0]
+            cursor.execute(Client_sql)
+            total_clients = cursor.fetchone()[0]
 
-            cursor.execute(sql5)
-            activite_recentes = cursor.fetchall()
+            cursor.execute(lotissment_sql)
+            total_lotissement = cursor.fetchall()
 
-            cursor.execute(sql6_mois)
-            employes_actifs_mois = cursor.fetchone()[0]
+            cursor.execute(ventes_sql)
+            total_ventes = cursor.fetchone()[0]
 
-            cursor.execute(sql7_mois)
-            jours_travailles_mois = cursor.fetchone()[0]
+            cursor.execute(Prevision_sql)
+            total_Prevision = cursor.fetchone()[0]
 
-            cursor.execute(sql8_mois)
-            employes_retard_mois = cursor.fetchone()[0]
+            cursor.execute(revenue_sql)
+            total_revenue = cursor.fetchone()[0]
+            
+            cursor.execute(activite_sql)
+            derniere_activite = cursor.fetchall()
 
             return (
-                total_employes,
-                total_Presents,
-                total_retard,
-                activite_recentes,
-                total_absents,
-                employes_actifs_mois,
-                jours_travailles_mois,
-                employes_retard_mois
+                total_localité,
+                total_ilots,
+                total_lot,
+                total_clients,
+                total_lotissement,
+                total_ventes,
+                total_Prevision,
+                total_revenue,
+                derniere_activite
             )
 
     except Exception as e:
@@ -198,11 +102,11 @@ def read_admin_presence():
     pp.Status,
     pr.heure_arrivee,
     TIMEDIFF(depart,arrivee) AS temps_presence
-FROM pointage_programe pp
-JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
-JOIN pointages p ON pp.IDPointage = p.id
-GROUP BY pr.professeur_code, pr.professeur_nom, DATE(p.date_pointage)
-ORDER BY p.date_pointage DESC, temps_presence;
+    FROM pointage_programe pp
+    JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
+    JOIN pointages p ON pp.IDPointage = p.id
+    GROUP BY pr.professeur_code, pr.professeur_nom, DATE(p.date_pointage)
+    ORDER BY p.date_pointage DESC, temps_presence;
                       """
                 cursor.execute(sql)
                 return cursor.fetchall()

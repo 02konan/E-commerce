@@ -335,7 +335,7 @@ def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
                     VALUES (%s,%s, %s, %s, %s)
                     """
                     curseur.execute(sql, (lot_id, client_id, prix_vente,date_vente,agence_id))
-                    curseur.execute("UPDATE lots JOIN ventes on lots.id=ventes.lot_id SET lots.statut='Vendu' WHERE lots.id=%s",(lot_id,))
+                    curseur.execute("UPDATE lots JOIN ventes on lots.id=ventes.lot_id SET lots.statut='Vendu',lots.vendu=1 WHERE lots.id=%s",(lot_id,))
 
             conn.commit()
     except pymysql.MySQLError as e:

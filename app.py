@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
-from programme.read_superadmin import read_data_Admin,read_admin_presence,pointage_admin_invalid
+from programme.read_superadmin import Card_data,read_admin_presence,pointage_admin_invalid
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
 from programme.Creat_data import Creat_document,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
@@ -142,33 +142,51 @@ def liste_rapports():
 @app.route('/api/realestate/dashboard', methods=['GET'])
 @login_required
 def api_realestate_dashboard():
-    """Retourne des métriques de démonstration pour le dashboard immobilier.
-    Remplacer par des requêtes réelles vers la base de données si disponible.
-    """
+   
     try:
-        # Exemple de données (mock). Adapter ici pour récupérer les vraies données.
-        data = {
-            "success": True,
-            "properties_count": 12,
-            "occupancy_rate": 76,
-            "tenants_count": 9,  
-            "monthly_income": 12450,
-            "monthly_labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
-            "monthly_values": [1000, 1200, 1500, 2000, 1800, 2950],
-            "recent_transactions": [
-                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
-                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120},
-                {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
-                {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120}
-            ],
-            "properties": [
-                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
-                {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
-                {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
-            ]
-        }
-        return jsonify(data), 200
+        data_card=Card_data()
+        if data_card:
+            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite=data_card
+            return jsonify(
+                {
+                 "success": True,
+                 "localite_count":total_localité,
+                 "ilot_count":total_ilots,
+                 "properties_count": total_lotissement,
+                 "tenants_count": total_clients,  
+                 "monthly_income": total_Prevision,
+                 "lot_count":total_lot,
+                 "sales_count":total_ventes,
+                 "vente_count":total_revenue,
+                #  "recent_transactions": [
+                # {"title": derniere_activite[0]+""+derniere_activite[0], "description": derniere_activite[0], "date": derniere_activite[0], "amount": derniere_activite[0]},
+                # {"title": derniere_activite[0], "description": derniere_activite[0], "date": derniere_activite[0], "amount": derniere_activite[0]},
+                # {"title": derniere_activite[0], "description": derniere_activite[0], "date": derniere_activite[0], "amount": derniere_activite[0]}
+                # ]
+                }
+            )
+          
+            #  data = {
+            # "success": True,
+            # "properties_count": total_lotissement,
+            # "occupancy_rate": 76,
+            # "tenants_count": total_clients,  
+            # "monthly_income": total_ventes,
+            # "monthly_labels": ["Jan", "Feb", "Mar", "Apr", "May", "Jun"],
+            # "monthly_values": [1000, 1200, 1500, 2000, 1800, 2950],
+            # "recent_transactions": [
+            #     {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
+            #     {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120},
+            #     {"title": "Loyer reçu", "description": "Appartement 12B", "date": "2026-02-20", "amount": 850},
+            #     {"title": "Facture maintenance", "description": "Pompe à eau - Bât A", "date": "2026-02-18", "amount": -120}
+            # ],
+            # "properties": [
+            #     {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+            #     {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500},
+            #     {"id": "P-001", "address": "12 rue de la Paix", "type": "Appartement", "surface": "55 m²", "status": "Loué", "rent": 850},
+            #     {"id": "P-002", "address": "4 avenue des Champs", "type": "Commerce", "surface": "120 m²", "status": "Disponible", "rent": 1500}
+            # ]
+            # }
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
@@ -255,7 +273,6 @@ def enregistrement_lots():
         prix= request.form.get("prix")
         result = Creat_lot(ilot_id, superficie, statut, session['agences'], prix, id_lot)
         if result is not True:
-            # result contains an error message
             flash(str(result), "danger")
         else:
             flash("Lot enregistré avec succès.", "success")
@@ -385,7 +402,10 @@ def enregistrement_lotissement():
         Status=request.form['status']
         Date=request.form['Date']
         Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences)
-    flash('Nouveau Lotissement ajouter avec success',"success")
+    if id:
+        flash(f'Lotissement {Nom_Projet} a bien été modifié',"primary")
+    else:
+        flash(f'Lotissement {Nom_Projet} Ajouter avec success',"success")    
     return redirect(url_for('Page_Lotissement'))
 
 @app.route('/upload_document', methods=['POST'])

@@ -17,8 +17,8 @@
             />
           </div>
           <div class="col-md-4 d-flex justify-content-end align-items-end gap-2">
-           <button class="btn" style="background-color: #0F6735; color: white;" data-bs-toggle="modal" data-bs-target="#addClientModal"><i class="fas fa-plus me-2"></i> Ajouter un Client</button>
-           <button class="btn" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-download me-2"></i>Exporter</button>
+           <button class="btn" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#addClientModal"><i class="fas fa-plus me-2"></i> Ajouter un Client</button>
+           <!-- <button class="btn" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-download me-2"></i>Exporter</button> -->
           </div>
         </div>
       </div>
@@ -175,6 +175,21 @@
 </div>
 <script src="{{ url_for('static', filename='pagination.js') }}"></script>
 <script>
+  
+
+  // Search functionality
+  document.getElementById('champrecherche').addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+  });
+
+  
   document.querySelectorAll(".btn-edit").forEach(button=>{
     button.addEventListener("click",function(){
       document.getElementById("nom").value=this.dataset.nom

@@ -87,7 +87,7 @@
     data-bs-toggle="modal"
     data-bs-target="#editLotModal"
     data-id="{{ lot.id }}"
-    data-ilot="{{ lot.ilot_id }}"
+    data-ilot="{{ lot.nom_ilot }}"
     data-superficie="{{ lot.superficie }}"
     data-statut="{{ lot.statut }}"
     data-prix="{{ lot.prix }}"
@@ -193,7 +193,7 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Îlot*</strong></label>
-              <select class="form-select" name="id_ilot" id="edit_ilot" required>
+              <select class="form-select" name="id_ilot" id="edit_ilot" disabled required>
                 {% for ilot in ilots %}
                   <option value="{{ ilot['ilot_id'] }}">{{ ilot['nom_ilot'] }}</option>
                 {% endfor %}

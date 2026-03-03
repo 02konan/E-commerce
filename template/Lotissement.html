@@ -38,17 +38,17 @@
             <label class="form-label">
               <i class="fas fa-search me-1 fa-fw"></i>Recherche:
             </label>
-            <input type="search" class="form-control" placeholder="chercher ici...">
+            <input id="champrecherche" type="search" class="form-control" placeholder="chercher ici...">
           </div>
 
           <div class="col-md-3 d-flex align-items-center gap-3 flex-wrap">
             <label class="form-label">
               <i class="fas fa-filter me-1 fa-fw"></i>Statut
             </label>
-            <select class="form-select">
+            <select class="form-select" id="filtre-statut">
               <option selected>Tous les statuts</option>
-              <option>Présent</option>
-              <option>Absent</option>
+              <option>Terminer</option>
+              <option>En Cours</option>
             </select>
           </div>
 
@@ -259,7 +259,7 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Localités*</strong></label>
-              <select class="form-select" name="localite" id="ville_edit" required>
+              <select class="form-select" name="localite" id="ville_edit" disabled required>
                 <option value="" disabled selected>Choisir...</option>
                 {% for locale in idlocale %}
                   <option value="{{ locale['id'] }}">{{ locale['ville'] }}</option>
@@ -325,6 +325,34 @@
 
 <!-- Script -->
 <script>
+  // Filter table by ilot
+  document.getElementById('filtre-statut').addEventListener('change', function() {
+    const selectedIlot = this.value;
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      if (!selectedIlot || row.cells[5].textContent.includes(selectedIlot)) {
+        row.style.display = '';
+      } else {
+        row.style.display = 'none';
+      }
+    });
+  });
+
+  // Search functionality
+  document.getElementById('champrecherche').addEventListener('keyup', function() {
+    const searchTerm = this.value.toLowerCase();
+    const table = document.getElementById('Table');
+    const rows = table.querySelectorAll('tbody tr');
+    
+    rows.forEach(row => {
+      const text = row.textContent.toLowerCase();
+      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    });
+  });
+
+  
 document.querySelectorAll(".btn-edit").forEach(button=>{
   button.addEventListener("click",function(){
     document.getElementById("id_edit").value=this.dataset.id

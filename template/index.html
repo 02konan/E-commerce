@@ -28,25 +28,19 @@
         <span class="visually-hidden">Chargement...</span>
       </div>
     </div>
-    <!-- ══════════════════════════════════════════
-     NAVBAR — Moderne & Responsive
-══════════════════════════════════════════ -->
+   
 <nav class="app-navbar">
   <div class="app-navbar__inner">
 
-    <!-- ── Gauche : espace hamburger + logo ── -->
     <div class="app-navbar__left">
-      <!-- Espace réservé au bouton hamburger sur mobile (sidebar.html le génère) -->
       <div class="hamburger-spacer d-lg-none"></div>
 
-      <!-- Fil d'Ariane / titre de la page active -->
       <div class="app-navbar__breadcrumb d-none d-lg-flex">
         <i class="fas fa-map-marked-alt me-2" style="color: var(--primary-color);"></i>
         <span class="breadcrumb-page">{% block page_title %}Tableau de bord{% endblock %}</span>
       </div>
     </div>
 
-    <!-- ── Centre : barre de recherche ── -->
     <div class="app-navbar__search">
       <div class="search-box">
         <i class="fas fa-search search-icon"></i>
