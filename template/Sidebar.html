@@ -81,11 +81,24 @@
 </div>
 {% endif %} -->
 {% if session['role']|lower == 'superadmin' %}
-<div class="sidebar">
+
+<!-- ── Bouton hamburger (visible uniquement sur mobile) ── -->
+<button class="sidebar-toggle-btn d-lg-none" id="sidebarToggle" aria-label="Ouvrir le menu">
+  <i class="fas fa-bars"></i>
+</button>
+
+<!-- ── Overlay sombre derrière la sidebar sur mobile ── -->
+<div class="sidebar-overlay" id="sidebarOverlay"></div>
+
+<div class="sidebar" id="sidebar">
   
   <div class="sidebar-header">
     <i class="fas fa-map-marked-alt"></i>
     <span><strong>Tableau de bord</strong></span>
+    <!-- Bouton fermeture sur mobile -->
+    <button class="sidebar-close-btn d-lg-none" id="sidebarClose" aria-label="Fermer le menu">
+      <i class="fas fa-times"></i>
+    </button>
   </div>
 
   <ul class="sidebar-menu">
@@ -98,13 +111,6 @@
         </button>
       </form>
     </li>
-    <!-- <li class="{% if active_page == 'historique' %}active{% endif %}">
-      <form action="{{ url_for('Page_Historique') }}" method="get" style="width:100%;">
-        <button type="submit" class="sidebar-btn">
-          <i class="fas fa-clock"></i> Historique
-        </button>
-      </form>
-    </li> -->
 
     <!-- Section 2: Gestion Fonciere -->
     <li class="sidebar-section-title"><i class="fas fa-city me-2"></i><strong>Gestion Fonciere</strong></li>
@@ -136,8 +142,9 @@
         </button>
       </form>
     </li>
+
     <!-- Section 3: Gestion Commerciale -->
-    <li class="sidebar-section-title"><i class="fas fa-briefcase me-2 "></i><Strong>Gestion Commerciale</Strong></li>
+    <li class="sidebar-section-title"><i class="fas fa-briefcase me-2"></i><strong>Gestion Commerciale</strong></li>
     <li class="{% if active_page == 'Client' %}active{% endif %}">
       <form action="{{ url_for('page_Client') }}" method="get" style="width:100%;">
         <button type="submit" class="sidebar-btn">
@@ -179,6 +186,37 @@
     </form>
   </div>
 </div>
+
+<script>
+  (function () {
+    const toggleBtn  = document.getElementById('sidebarToggle');
+    const closeBtn   = document.getElementById('sidebarClose');
+    const overlay    = document.getElementById('sidebarOverlay');
+    const sidebar    = document.getElementById('sidebar');
+
+    function openSidebar() {
+      sidebar.classList.add('open');
+      overlay.classList.add('active');
+      document.body.style.overflow = 'hidden'; // empêche le scroll du fond
+    }
+
+    function closeSidebar() {
+      sidebar.classList.remove('open');
+      overlay.classList.remove('active');
+      document.body.style.overflow = '';
+    }
+
+    if (toggleBtn) toggleBtn.addEventListener('click', openSidebar);
+    if (closeBtn)  closeBtn.addEventListener('click', closeSidebar);
+    if (overlay)   overlay.addEventListener('click', closeSidebar);
+
+    // Fermer avec la touche Escape
+    document.addEventListener('keydown', function (e) {
+      if (e.key === 'Escape') closeSidebar();
+    });
+  })();
+</script>
+
 {% endif %}
 <!-- {% if session['role']|lower == 'professeur' %}
 <div class="sidebar">

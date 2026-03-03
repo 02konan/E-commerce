@@ -28,79 +28,158 @@
         <span class="visually-hidden">Chargement...</span>
       </div>
     </div>
-    <nav class="navbar navbar-expand-lg navbar-white bg-white shadow p-3 rounded">
-  <div class="container-fluid">
+    <!-- ══════════════════════════════════════════
+     NAVBAR — Moderne & Responsive
+══════════════════════════════════════════ -->
+<nav class="app-navbar">
+  <div class="app-navbar__inner">
 
-    <!-- Partie gauche (vide ou logo si tu veux) -->
-    <div class="d-flex align-items-center">
-      <!-- Tu peux mettre un logo ici -->
+    <!-- ── Gauche : espace hamburger + logo ── -->
+    <div class="app-navbar__left">
+      <!-- Espace réservé au bouton hamburger sur mobile (sidebar.html le génère) -->
+      <div class="hamburger-spacer d-lg-none"></div>
+
+      <!-- Fil d'Ariane / titre de la page active -->
+      <div class="app-navbar__breadcrumb d-none d-lg-flex">
+        <i class="fas fa-map-marked-alt me-2" style="color: var(--primary-color);"></i>
+        <span class="breadcrumb-page">{% block page_title %}Tableau de bord{% endblock %}</span>
+      </div>
     </div>
 
-    <!-- Barre de recherche centrée -->
-    <form class="d-flex mx-auto" style="width: 40%;">
-      <div class="input-group">
-        <input 
-          class="form-control" 
-          type="search" 
-          placeholder="Rechercher..." 
-          aria-label="Search"
-        >
-        <button class="btn btn-success" type="submit">
-          Rechercher
-        </button>
+    <!-- ── Centre : barre de recherche ── -->
+    <div class="app-navbar__search">
+      <div class="search-box">
+        <i class="fas fa-search search-icon"></i>
+        <input
+          type="search"
+          class="search-input"
+          placeholder="Rechercher un lot, client, localité…"
+          aria-label="Rechercher"
+        />
+        <kbd class="search-shortcut d-none d-md-flex">⌘K</kbd>
       </div>
-    </form>
+    </div>
 
-    <!-- Section droite : notifications + profil -->
-    <div class="d-flex align-items-center">
+    <!-- ── Droite : actions ── -->
+    <div class="app-navbar__right">
 
-      <!-- Icône notification -->
-      <button class="btn position-relative me-3">
-        <i class="fas fa-bell fa-lg"></i>
-        <span class="position-absolute top-0 start-100 translate-middle badge rounded-pill bg-danger">
-          3
-        </span>
-      </button>
+      <!-- Notifications -->
+      <div class="dropdown">
+        <button class="nav-action-btn" data-bs-toggle="dropdown" aria-label="Notifications">
+          <i class="fas fa-bell"></i>
+          <span class="nav-badge">3</span>
+        </button>
+        <ul class="dropdown-menu dropdown-menu-end notif-dropdown p-0">
+          <li class="notif-header">
+            <span>Notifications</span>
+            <a href="#" class="notif-mark-all">Tout lire</a>
+          </li>
+          <li class="notif-item unread">
+            <div class="notif-dot"></div>
+            <div class="notif-content">
+              <p>Nouveau lot ajouté — Secteur B</p>
+              <small>Il y a 5 min</small>
+            </div>
+          </li>
+          <li class="notif-item unread">
+            <div class="notif-dot"></div>
+            <div class="notif-content">
+              <p>Vente confirmée — Client Koné</p>
+              <small>Il y a 30 min</small>
+            </div>
+          </li>
+          <li class="notif-item">
+            <div class="notif-dot"></div>
+            <div class="notif-content">
+              <p>Rapport mensuel disponible</p>
+              <small>Hier</small>
+            </div>
+          </li>
+          <li class="notif-footer">
+            <a href="#">Voir toutes les notifications</a>
+          </li>
+        </ul>
+      </div>
 
-      <!-- Menu utilisateur -->
+      <!-- Séparateur -->
+      <div class="nav-divider"></div>
+
+      <!-- Profil -->
       <div class="dropdown">
         <button
-          class="btn dropdown-toggle d-flex align-items-center"
-          type="button"
-          id="dropdownMenuButton"
+          class="nav-profile-btn"
           data-bs-toggle="dropdown"
           aria-expanded="false"
+          aria-label="Menu utilisateur"
         >
-          <div class="avatar me-2">
+          <div class="nav-avatar">
             <img
               src="static/images/icons8-test-account-96.png"
-              alt="Admin"
-              class="rounded-circle"
-              width="35"
-              height="35"
+              alt="Avatar"
+              onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
             />
+            <span class="nav-avatar-fallback">
+              {{ session['username'][0]|upper if session['username'] else 'U' }}
+            </span>
           </div>
-          <span>{{ session['username'] }}</span>
+          <div class="nav-profile-info d-none d-md-block">
+            <span class="nav-username">{{ session['username'] }}</span>
+            <span class="nav-role">{{ session['role'] }}</span>
+          </div>
+          <i class="fas fa-chevron-down nav-chevron d-none d-md-block"></i>
         </button>
 
-        <ul class="dropdown-menu dropdown-menu-end">
+        <ul class="dropdown-menu dropdown-menu-end profile-dropdown p-0">
+          <li class="profile-dropdown__header">
+            <div class="profile-dropdown__avatar">
+              <img src="static/images/icons8-test-account-96.png" alt="Avatar"
+                   onerror="this.style.display='none';">
+              <span>{{ session['username'][0]|upper if session['username'] else 'U' }}</span>
+            </div>
+            <div>
+              <strong>{{ session['username'] }}</strong>
+              <small class="d-block text-muted">{{ session['role'] }}</small>
+            </div>
+          </li>
+          <li><hr class="dropdown-divider m-0"></li>
           <li>
-            <a class="dropdown-item" href="#">
-              <i class="fas fa-user me-2"></i> Profil
+            <a class="dropdown-item profile-dropdown__item" href="#">
+              <i class="fas fa-user-circle"></i> Mon profil
             </a>
           </li>
           <li>
-            <a class="dropdown-item" href="/logout" id="dropdown-logout">
-              <i class="fas fa-sign-out-alt me-2"></i> Déconnexion
+            <a class="dropdown-item profile-dropdown__item" href="#">
+              <i class="fas fa-cog"></i> Paramètres
+            </a>
+          </li>
+          <li><hr class="dropdown-divider m-0"></li>
+          <li>
+            <a class="dropdown-item profile-dropdown__item profile-dropdown__logout" href="/logout">
+              <i class="fas fa-sign-out-alt"></i> Déconnexion
             </a>
           </li>
         </ul>
       </div>
 
     </div>
-
   </div>
 </nav>
+<script>
+(function () {
+  // Toggle recherche sur mobile
+  const searchToggle = document.getElementById('searchToggle');
+  const searchBar    = document.querySelector('.app-navbar__search');
+
+  if (searchToggle && searchBar) {
+    searchToggle.addEventListener('click', function () {
+      searchBar.classList.toggle('open');
+      if (searchBar.classList.contains('open')) {
+        searchBar.querySelector('.search-input').focus();
+      }
+    });
+  }
+})();
+</script>
     <div id="dashboard">
       {%include "Sidebar.html"%}
         <div class="main-content">

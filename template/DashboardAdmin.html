@@ -1,198 +1,233 @@
 <div id="dashboard-content" class="content-section">
-  <div class="container-fluid py-4">
-     <div class="row mb-4">
+  <div class="container-fluid">
 
-  <!-- Localite -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-primary border-0 shadow-lg border-start border-4 border-primary">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Localite</h5>
-            <h3 class="card-title mb-0" id="dash_localite-count">0</h3>
+    <!-- ── Titre de section ── -->
+    <div class="dash-page-header mb-4">
+      <div class="dash-page-date">
+        <i class="fas fa-calendar-alt me-2"></i>
+        <span id="dash-current-date"></span>
+      </div>
+    </div>
+
+    <!-- ══════════════════════════════════
+         LIGNE 1 — Stat cards (foncier)
+    ══════════════════════════════════ -->
+    <div class="row g-3 mb-3">
+
+      <!-- Localité -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #0F6735; --accent-soft: #e8f5e9;">
+          <div class="dash-stat-icon" style="background: #e8f5e9;">
+            <i class="fas fa-map-marker-alt" style="color:#0F6735;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-building fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Localités</span>
+            <span class="dash-stat-value" id="dash_localite-count">0</span>
+          </div>
+          <div class="dash-stat-trend up">
+            <i class="fas fa-arrow-up"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Ilot -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-info border-0 shadow-lg border-start border-4 border-info">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Ilot</h5>
-            <h3 class="card-title mb-0" id="dash_ilot-count">0</h3>
+      <!-- Îlot -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #1565C0; --accent-soft: #e3f2fd;">
+          <div class="dash-stat-icon" style="background: #e3f2fd;">
+            <i class="fas fa-th-large" style="color:#1565C0;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-chart-pie fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Îlots</span>
+            <span class="dash-stat-value" id="dash_ilot-count">0</span>
+          </div>
+          <div class="dash-stat-trend up">
+            <i class="fas fa-arrow-up"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Clients -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-success border-0 shadow-lg border-start border-4 border-success">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Clients</h5>
-            <h3 class="card-title mb-0" id="dash_tenants-count">0</h3>
+      <!-- Clients -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #6A1B9A; --accent-soft: #f3e5f5;">
+          <div class="dash-stat-icon" style="background: #f3e5f5;">
+            <i class="fas fa-user-friends" style="color:#6A1B9A;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-user-friends fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Clients</span>
+            <span class="dash-stat-value" id="dash_tenants-count">0</span>
+          </div>
+          <div class="dash-stat-trend up">
+            <i class="fas fa-arrow-up"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Revenu mensuel -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-danger border-0 shadow-lg border-start border-4 border-danger">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Revenu mensuel</h5>
-            <h3 class="card-title mb-0" id="dash_monthly-income">0 €</h3>
+      <!-- Revenu mensuel -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #E65100; --accent-soft: #fff3e0;">
+          <div class="dash-stat-icon" style="background: #fff3e0;">
+            <i class="fas fa-coins" style="color:#E65100;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-euro-sign fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Revenu mensuel</span>
+            <span class="dash-stat-value" id="dash_monthly-income">0 F</span>
+          </div>
+          <div class="dash-stat-trend up">
+            <i class="fas fa-arrow-up"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
     </div>
-    <div class="row mb-4">
 
-  <!-- Lotissement -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-primary border-0 shadow-lg border-start border-4 border-primary">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Projet de Lotissement</h5>
-            <h3 class="card-title mb-0" id="dash_properties-count">0</h3>
+    <!-- ══════════════════════════════════
+         LIGNE 2 — Stat cards (commercial)
+    ══════════════════════════════════ -->
+    <div class="row g-3 mb-4">
+
+      <!-- Lotissement -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #0F6735; --accent-soft: #e8f5e9;">
+          <div class="dash-stat-icon" style="background: #e8f5e9;">
+            <i class="fas fa-city" style="color:#0F6735;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-building fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Lotissements</span>
+            <span class="dash-stat-value" id="dash_properties-count">0</span>
+          </div>
+          <div class="dash-stat-trend neutral">
+            <i class="fas fa-minus"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Lots -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-info border-0 shadow-lg border-start border-4 border-info">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Lots</h5>
-            <h3 class="card-title mb-0" id="dash_occupancy-rate">0%</h3>
+      <!-- Lots -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #00838F; --accent-soft: #e0f7fa;">
+          <div class="dash-stat-icon" style="background: #e0f7fa;">
+            <i class="fas fa-th" style="color:#00838F;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-chart-pie fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Lots</span>
+            <span class="dash-stat-value" id="dash_occupancy-rate">0</span>
+          </div>
+          <div class="dash-stat-trend up">
+            <i class="fas fa-arrow-up"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Clients -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-success border-0 shadow-lg border-start border-4 border-success">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Ventes</h5>
-            <h3 class="card-title mb-0" id="dash_sales-count">0</h3>
+      <!-- Ventes -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #2E7D32; --accent-soft: #e8f5e9;">
+          <div class="dash-stat-icon" style="background: #e8f5e9;">
+            <i class="fas fa-handshake" style="color:#2E7D32;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-shopping-cart fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Ventes</span>
+            <span class="dash-stat-value" id="dash_sales-count">0</span>
+          </div>
+          <div class="dash-stat-trend up">
+            <i class="fas fa-arrow-up"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <!-- Revenu Annuel -->
-  <div class="col-md-3 mb-3">
-    <div class="card text-white bg-danger border-0 shadow-lg border-start border-4 border-danger">
-      <div class="card-body">
-        <div class="d-flex justify-content-between align-items-center">
-          <div>
-            <h5 class="card-subtitle mb-1 text-white-50">Revenu Annuel</h5>
-            <h3 class="card-title mb-0" id="dash_annual-income">0 €</h3>
+      <!-- Revenu annuel -->
+      <div class="col-6 col-md-3">
+        <div class="dash-stat-card" style="--accent: #C62828; --accent-soft: #ffebee;">
+          <div class="dash-stat-icon" style="background: #ffebee;">
+            <i class="fas fa-chart-line" style="color:#C62828;"></i>
           </div>
-          <div class="bg-white bg-opacity-25 p-3 rounded">
-            <i class="fas fa-euro-sign fs-3"></i>
+          <div class="dash-stat-body">
+            <span class="dash-stat-label">Revenu annuel</span>
+            <span class="dash-stat-value" id="dash_annual-income">0 F</span>
+          </div>
+          <div class="dash-stat-trend down">
+            <i class="fas fa-arrow-down"></i>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
     </div>
-    <div class="row mb-4">
-      <div class="col-md-6 mb-3">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header" style="background-color: #f8f9fa; border: none;">
-            <h5 class="card-title mb-0 text-dark">Revenus mensuels</h5>
+
+    <!-- ══════════════════════════════════
+         LIGNE 3 — Graphique + Activités
+    ══════════════════════════════════ -->
+    <div class="row g-3 mb-4">
+
+      <!-- Graphique revenus -->
+      <div class="col-12 col-md-7">
+        <div class="dash-card h-100">
+          <div class="dash-card-header" style="background-color: #0F6735;">
+            <div>
+              <h5 class="dash-card-title mb-0 text-white">Revenus mensuels</h5>
+            </div>
           </div>
-          <div class="card-body">
-            <canvas id="dash_revenueChart" height="200"></canvas>
+          <div class="dash-card-body">
+            <canvas id="dash_revenueChart" height="220"></canvas>
           </div>
         </div>
       </div>
-      <div class="col-md-6 mb-3">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header" style="background-color: #f8f9fa; border: none; display: flex; justify-content: space-between; align-items: center;">
-            <h5 class="card-title mb-0 text-dark">Dernières activités</h5>
-            <button class="btn btn-sm btn-danger">Voir tout</button>
+
+      <!-- Dernières activités -->
+      <div class="col-12 col-md-5">
+        <div class="dash-card h-100">
+          <div class="dash-card-header" style="background-color: #f90808;">
+            <div>
+              <h6 class="dash-card-title" style="color: #ffff;" >Dernières activités</h6>
+            </div>
+            <a href="#" style="color: #ffff;">Voir tout <i class="fas fa-arrow-right ms-1"></i></a>
           </div>
-          <div class="card-body p-0">
-            <ul class="list-group list-group-flush" id="dash_recent-transactions-list">
-              <li class="list-group-item text-center text-muted py-2">
-                <i class="fas fa-inbox fa-2x mb-2"></i>
-                <p class="mb-0">Aucune activité récente</p>
+          <div class="dash-card-body p-0">
+            <ul class="table table-striped" id="dash_recent-transactions-list">
+              <li class="dash-activity-empty">
+                <i class="fas fa-inbox"></i>
+                <p>Aucune activité récente</p>
               </li>
             </ul>
           </div>
         </div>
       </div>
+
     </div>
-    
+
+    <!-- ══════════════════════════════════
+         LIGNE 4 — Tableau propriétés
+    ══════════════════════════════════ -->
     <div class="row">
       <div class="col-12">
-        <div class="card border-0 shadow-sm">
-          <div class="card-header" style="background-color: #0F6735; border: none;">
-            <h5 class="card-title mb-0 text-white">Propriétés récentes</h5>
+        <div class="dash-card">
+          <div class="dash-card-header" style="background-color: #0F6735;">
+            <div>
+              <h6 class="dash-card-title" style="color: #ffff;">Propriétés récentes</h6>
+            </div>
+            <div class="dash-card-actions">
+              <div class="dash-search-mini">
+                <i class="fas fa-search"></i>
+                <input type="text" placeholder="Filtrer…" />
+              </div>
+            </div>
           </div>
-          <div class="card-body p-0">
-            <div class="table-responsive">
-              <table class="table mb-0" id="dash_properties-table">
-                <thead style="background-color: #f8f9fa;">
+          <div class="dash-card-body p-0">
+            <div class="table-responsive table-striped">
+              <table class="table table-striped" id="dash_properties-table">
+                <thead>
                   <tr>
                     <th>Identifiant</th>
                     <th>Adresse</th>
                     <th>Type</th>
                     <th>Surface</th>
                     <th>Statut</th>
-                    <th>Loyer</th>
+                    <th>Prix</th>
                   </tr>
                 </thead>
                 <tbody>
                   <tr>
-                    <td colspan="6" class="text-center text-muted py-4">Aucune propriété trouvée</td>
+                    <td colspan="6" class="dash-table-empty">
+                      <i class="fas fa-folder-open"></i>
+                      <span>Aucune propriété trouvée</span>
+                    </td>
                   </tr>
                 </tbody>
               </table>
@@ -201,5 +236,355 @@
         </div>
       </div>
     </div>
+
   </div>
 </div>
+
+
+<style>
+/* ══════════════════════════════════════════
+   DASHBOARD — STYLES
+══════════════════════════════════════════ */
+
+/* ── En-tête de page ── */
+.dash-page-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+
+.dash-page-title {
+  font-size: 1.3rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.dash-page-subtitle {
+  font-size: 0.82rem;
+  color: #6c757d;
+  margin: 2px 0 0;
+}
+
+.dash-page-date {
+  font-size: 0.82rem;
+  color: #ffff;
+  background: #0F6735;
+  border: 1px solid #e9ecef;
+  border-radius: 8px;
+  padding: 6px 14px;
+  white-space: nowrap;
+}
+
+/* ── Stat Cards ── */
+.dash-stat-card {
+  background: #fff;
+  border-radius: 14px;
+  padding: 18px 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  border: 1px solid #f0f0f0;
+  transition: transform 0.25s ease, box-shadow 0.25s ease;
+  position: relative;
+  overflow: hidden;
+}
+
+.dash-stat-card::before {
+  content: '';
+  position: absolute;
+  left: 0; top: 0; bottom: 0;
+  width: 4px;
+  background: var(--accent);
+  border-radius: 4px 0 0 4px;
+}
+
+.dash-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow: 0 8px 24px rgba(0,0,0,0.1);
+}
+
+.dash-stat-icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.2rem;
+  flex-shrink: 0;
+}
+
+.dash-stat-body {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.dash-stat-label {
+  font-size: 0.75rem;
+  color: #6c757d;
+  font-weight: 500;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.dash-stat-value {
+  font-size: 1.5rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  line-height: 1.2;
+}
+
+.dash-stat-trend {
+  width: 28px;
+  height: 28px;
+  border-radius: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  flex-shrink: 0;
+}
+
+.dash-stat-trend.up    { background: #e8f5e9; color: #2E7D32; }
+.dash-stat-trend.down  { background: #ffebee; color: #C62828; }
+.dash-stat-trend.neutral { background: #f5f5f5; color: #757575; }
+
+/* ── Dash Card ── */
+.dash-card {
+  background: #fff;
+  border-radius: 14px;
+  border: 1px solid #f0f0f0;
+  box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+}
+
+.dash-card-header {
+  padding: 16px 20px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid #f5f5f5;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+
+.dash-card-title {
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a1a2e;
+  margin: 0;
+}
+
+.dash-card-body {
+  padding: 16px 20px;
+  flex: 1;
+}
+
+.dash-card-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.dash-see-all {
+  font-size: 0.78rem;
+  color: #0F6735;
+  text-decoration: none;
+  font-weight: 500;
+  white-space: nowrap;
+}
+
+.dash-see-all:hover { text-decoration: underline; }
+
+/* Onglets graphique */
+.dash-tab-btn {
+  background: #f4f6f8;
+  border: none;
+  border-radius: 7px;
+  padding: 4px 12px;
+  font-size: 0.78rem;
+  color: #6c757d;
+  cursor: pointer;
+  transition: all 0.2s;
+}
+
+.dash-tab-btn.active,
+.dash-tab-btn:hover {
+  background: #0F6735;
+  color: #fff;
+}
+
+/* Mini recherche */
+.dash-search-mini {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  background: #f4f6f8;
+  border-radius: 8px;
+  padding: 6px 12px;
+  border: 1.5px solid transparent;
+  transition: border-color 0.2s;
+}
+
+.dash-search-mini:focus-within {
+  border-color: #0F6735;
+  background: #fff;
+}
+
+.dash-search-mini i { color: #adb5bd; font-size: 0.8rem; }
+
+.dash-search-mini input {
+  background: transparent;
+  border: none;
+  outline: none;
+  font-size: 0.82rem;
+  color: #333;
+  width: 140px;
+}
+
+.dash-search-mini input::placeholder { color: #adb5bd; }
+
+/* ── Liste activités ── */
+.dash-activity-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+}
+
+.dash-activity-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 40px 20px;
+  color: #adb5bd;
+  gap: 10px;
+}
+
+.dash-activity-empty i { font-size: 2rem; }
+.dash-activity-empty p { margin: 0; font-size: 0.85rem; }
+
+/* Item activité (pour usage dynamique) */
+.dash-activity-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px 20px;
+  border-bottom: 1px solid #f5f5f5;
+  transition: background 0.15s;
+}
+
+.dash-activity-item:hover { background: #fafafa; }
+
+.dash-activity-dot {
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.dash-activity-text p  { margin: 0; font-size: 0.85rem; color: #333; }
+.dash-activity-text small { color: #adb5bd; font-size: 0.75rem; }
+
+/* ── Tableau ── */
+.dash-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.87rem;
+}
+
+.dash-table thead tr {
+  background: #f8f9fa;
+}
+
+.dash-table th {
+  padding: 12px 16px;
+  font-size: 0.75rem;
+  font-weight: 600;
+  color: #6c757d;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  border-bottom: 2px solid #f0f0f0;
+  white-space: nowrap;
+}
+
+.dash-table td {
+  padding: 12px 16px;
+  color: #444;
+  border-bottom: 1px solid #f5f5f5;
+  vertical-align: middle;
+}
+
+.dash-table tbody tr:hover { background: #fafafa; }
+
+.dash-table tbody tr:last-child td { border-bottom: none; }
+
+.dash-table-empty {
+  text-align: center;
+  padding: 40px !important;
+  color: #adb5bd;
+}
+
+.dash-table-empty i   { display: block; font-size: 1.8rem; margin-bottom: 8px; }
+.dash-table-empty span { font-size: 0.85rem; }
+
+/* ── Badges statut (réutilisables) ── */
+.dash-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-size: 0.72rem;
+  font-weight: 600;
+}
+
+.dash-badge-success { background: #e8f5e9; color: #2E7D32; }
+.dash-badge-warning { background: #fff8e1; color: #F57F17; }
+.dash-badge-danger  { background: #ffebee; color: #C62828; }
+.dash-badge-info    { background: #e3f2fd; color: #1565C0; }
+.dash-badge-neutral { background: #f5f5f5; color: #757575; }
+
+/* ── Responsive ── */
+@media (max-width: 575.98px) {
+  .dash-stat-value { font-size: 1.25rem; }
+  .dash-stat-icon  { width: 40px; height: 40px; font-size: 1rem; }
+  .dash-card-header { padding: 12px 14px; }
+  .dash-card-body   { padding: 12px 14px; }
+}
+</style>
+
+<script>
+// Date courante
+(function () {
+  const el = document.getElementById('dash-current-date');
+  if (el) {
+    const now = new Date();
+    el.textContent = now.toLocaleDateString('fr-FR', {
+      weekday: 'long', year: 'numeric', month: 'long', day: 'numeric'
+    });
+  }
+
+  // Onglets graphique (UI seulement)
+  document.querySelectorAll('.dash-tab-btn').forEach(btn => {
+    btn.addEventListener('click', function () {
+      this.closest('.dash-card-actions').querySelectorAll('.dash-tab-btn')
+          .forEach(b => b.classList.remove('active'));
+      this.classList.add('active');
+    });
+  });
+})();
+</script>
