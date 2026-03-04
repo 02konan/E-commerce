@@ -183,9 +183,8 @@
               <select class="form-select" name="localite" required>
                 <option value="" disabled selected>Choisir...</option>
                 {% for locale in idlocale %}
-                  <option value="{{ locale['id'] }}">{{ locale['ville'] }}</option>
+                  <option value="{{ locale.id }}">{{ locale.ville }}</option>
                 {% endfor %}
-              </select>
             </div>
 
             <div class="col-md-6">
@@ -259,7 +258,7 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Localités*</strong></label>
-              <select class="form-select" name="localite" id="ville_edit" disabled required>
+              <select class="form-select" name="localite" id="ville_edit"  required>
                 <option value="" disabled selected>Choisir...</option>
                 {% for locale in idlocale %}
                   <option value="{{ locale['id'] }}">{{ locale['ville'] }}</option>
