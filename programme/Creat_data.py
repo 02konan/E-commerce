@@ -193,14 +193,12 @@ def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=
 
                     for i in range(int(decoupage_nombre)):
                         nom_lot = f"{nom_ilot}-L{str(count + i + 1).zfill(2)}"
-                        lots_to_insert.append((agence_id, ilot_id, nom_lot, decoupage, statut))
+                        lots_to_insert.append((agence_id, ilot_id, nom_lot,decoupage, statut))
 
                     if decoupage_rest > 0:
                         nom_lot = f"{nom_ilot}-L{str(count + decoupage_nombre + 1).zfill(2)}"
                         lots_to_insert.append((agence_id, ilot_id, nom_lot, decoupage_rest, statut))
-                        cursor.execute("""
-                        UPDATE ilots SET nombre_lot WHERE id=%s
-                        """, (int(decoupage_nombre) if decoupage_nombre else 0,id))
+                       
 
                     if lots_to_insert:
                         cursor.executemany("""
@@ -234,12 +232,10 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix,id=None):
                     cursor.execute("SELECT COUNT(*) FROM lots WHERE id = %s", (id,))
                     existe = cursor.fetchone()[0]
 
-                # Fetch ilot total superficie
                 cursor.execute("SELECT superficie FROM ilots WHERE id = %s", (ilot_id,))
                 ilot_row = cursor.fetchone()
                 ilot_sup = ilot_row[0] if ilot_row else None
 
-                # Calculate sum of lots for this ilot (excluding current if updating)
                 if existe:
                     cursor.execute("SELECT superficie FROM lots WHERE id = %s", (id,))
                     old_sup = cursor.fetchone()[0] or 0

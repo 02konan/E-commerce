@@ -419,7 +419,6 @@ def upload_document():
     if not file:
         return jsonify({"error": "Aucun fichier envoyé"}), 400
 
-    from werkzeug.utils import secure_filename
     nom_fichier = code_doc + '_' + secure_filename(file.filename)
 
     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
