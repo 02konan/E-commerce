@@ -26,7 +26,7 @@
 
     <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100"
         style="background-color: #0F6735;">
-      Gestion des Lotissement
+      Gestion des Lotissements
     </h2>
 
     <!-- Barre outils -->
@@ -157,9 +157,8 @@
             </div>
 
             <div class="col-md-6">
-              <label class="form-label"><strong>Superficie (m²)*</strong></label>
-              <input type="text" class="form-control"
-                     name="Superficie" required>
+              <label class="form-label"><strong>Superficie (ha)*</strong></label>
+              <input type="text" class="form-control" name="Superficie" maxlength="3" required>
             </div>
           </div>
 
@@ -185,8 +184,8 @@
                 {% for locale in idlocale %}
                   <option value="{{ locale.id }}">{{ locale.ville }}</option>
                 {% endfor %}
+              </select>
             </div>
-
             <div class="col-md-6">
               <label class="form-label"><strong>Statut*</strong></label>
               <select class="form-select" name="status" required>
@@ -196,9 +195,6 @@
               </select>
             </div>
           </div>
-
-          <input type="hidden" value="non" name="decoupage">
-
           <input type="submit" value="Enregistrer"
                  class="btn"
                  style="background-color: #0F6735; color: white;">

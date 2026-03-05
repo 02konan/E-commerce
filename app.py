@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import Card_data,read_admin_presence,pointage_admin_invalid
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
-from programme.Creat_data import Creat_document,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
+from programme.Creat_data import Creat_document,Decoupage,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
 from werkzeug.utils import secure_filename
 from flask_cors import CORS
@@ -218,8 +218,12 @@ def enregistrement_localite():
         Ville=request.form['ville']
         Desciption=request.form['description']
         status=request.form['status']
-        Creat_locale(Ville,Desciption,status,id,agences)
-    flash('Nouvelle Localite ajouter avec success',"success")
+        result=Creat_locale(Ville,Desciption,status,id,agences)
+        if result is not True:
+            flash(str(result),"danger")
+        else:
+            flash('Nouvelle Localite ajouter avec success',"success")
+    
     return redirect(url_for('Page_localité'))
 
 @app.route('/lots')
@@ -335,19 +339,21 @@ def Page_ilots():
 @app.route('/ilots', methods=['POST'])
 @login_required
 def enregistrement_ilots():
-    if request.method == "POST":
+   if request.method == "POST":
         id_ilot = request.form.get("id_ilot") or None
         lotissement = request.form.get("lotissement_id")
         superficie = request.form.get("superficie")
         statut = request.form.get("statut")
         description = request.form.get("description")
-        result = Creat_ilot(lotissement, superficie, statut, description, id_ilot)
+        decoupage = request.form.get("decoupage") or None 
+
+        result = Creat_ilot(lotissement, superficie, statut, description, decoupage, id_ilot)
+
         if result is not True:
-            # result contains an error message
-            flash(str(result), "danger")
+         flash(str(result), "danger")
         else:
-            flash("Ilot enregistré avec succès.", "success")
-    return redirect(url_for('Page_ilots'))  
+         flash("Ilot enregistré avec succès.", "success")
+   return redirect(url_for('Page_ilots')) 
 
 @app.route('/Lotissement')
 @login_required
@@ -596,9 +602,6 @@ def ajouter_utilisateur():
         cret_User(NomUtilisateur, EmailUtilisateur, RoleUtilisateur, AgrenceUtilisateur,passUtilisateur)
     return redirect(url_for('lister_utilisateurs'))
 
-@app.route('/Document', methods=['POST'])
-def Page_document():
-  return "Fonction d'upload de document à implémenter"
 
 @app.route('/logout')
 def logout():

@@ -1,10 +1,32 @@
 from programme.base_donnee import connexion
 import pymysql
-from decimal import Decimal
+from decimal import Decimal,InvalidOperation
+
+def Convertiseur(valeur):
+    metre_carre=0
+    metre_carre=Decimal(valeur)*10000
+    return  metre_carre
+
+def Decoupage(superficie_totale, taille_lot):
+    try:
+        superficie = Decimal(str(superficie_totale))
+        taille = Decimal(str(taille_lot))
+    except InvalidOperation:
+        return None, None  
+
+    if superficie <= 0 or taille <= 0:
+        return None, None  
+
+    nombre_lot = int(superficie // taille)
+    reste = superficie % taille
+
+    return nombre_lot, reste  
+
 def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Date, id, agences):
     try:
         Superficie = Decimal(Superficie)
-        Nombre_Lots = int(Nombre_Lots)
+        Nombre_Lots = int(Nombre_Lots) or 0
+        valeur=Convertiseur(Superficie)
 
         with connexion() as conn:
             with conn.cursor() as cursor:
@@ -28,7 +50,7 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
                     """
                     cursor.execute(sql_insert, (
                         agences, Localite, Nom_Projet,
-                        Superficie, Nombre_Lots, Status, Date
+                        valeur, Nombre_Lots, Status, Date
                     ))
 
                     # Mise à jour de la superficie de la localité
@@ -36,7 +58,7 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
                         UPDATE localites
                         SET superficie_totale = COALESCE(superficie_totale, 0) + %s
                         WHERE id=%s
-                    """, (Superficie, Localite))
+                    """, (valeur, Localite))
 
                 else:
                     ancienne_superficie = existe[0]
@@ -53,7 +75,7 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
                         WHERE id=%s AND agence_id=%s
                     """, (
                         Nom_Projet,
-                        Superficie,
+                        valeur,
                         Nombre_Lots,
                         Status,
                         Date,
@@ -77,88 +99,122 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
         print(f"Erreur MySQL : {e}")
         return False
 
-def Creat_ilot(lotissement, superficie, statut, description, id=None):
-   
+def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=None):
     try:
-        # make sure superficies are treated as decimals for accurate comparison
-        superficie = Decimal(superficie)
+        superficie = Decimal(str(superficie))
+    except Exception:
+        return "Erreur : superficie invalide"
+
+    if superficie <= 0:
+        return "Erreur : la superficie doit être positive"
+
+    # Validation du découpage uniquement s'il est fourni
+    decoupage_nombre, decoupage_rest = None, None
+    if decoupage:
+        try:
+            decoupage = Decimal(str(decoupage))
+        except Exception:
+            return "Erreur : valeur de découpage invalide"
+
+        decoupage_nombre, decoupage_rest = Decoupage(superficie, decoupage)
+        if decoupage_nombre is None:
+            decoupage_nombre, decoupage_rest = None, None
+
+    try:
         with connexion() as conn:
             with conn.cursor() as cursor:
-                existe = 0
-                if id is not None:
-                    cursor.execute("SELECT COUNT(*) FROM ilots WHERE id = %s", (id,))
-                    existe = cursor.fetchone()[0]
 
-                # Fetch lotissement total superficie
-                cursor.execute("SELECT superficie_totale FROM lotissements WHERE id = %s", (lotissement,))
+                # --- Récupération du lotissement ---
+                cursor.execute(
+                    "SELECT superficie_totale, nom_projet, agence_id FROM lotissements WHERE id=%s",
+                    (lotissement,)
+                )
                 lot_row = cursor.fetchone()
-                lot_sup = lot_row[0] if lot_row else None
+                if not lot_row:
+                    return "Lotissement introuvable"
 
-                # compute current sum of ilots for this lotissement (excluding current if updating)
-                if existe:
-                    cursor.execute("SELECT superficie FROM ilots WHERE id = %s", (id,))
-                    old_sup = cursor.fetchone()[0] or 0
+                lot_sup, nom_projet, agence_id = lot_row
+
+                # --- Vérification de la superficie totale ---
+                if id:
                     cursor.execute(
-                        "SELECT COALESCE(SUM(superficie),0) FROM ilots WHERE lotissement_id = %s AND id != %s",
-                        (lotissement, id),
+                        "SELECT COALESCE(SUM(superficie), 0) FROM ilots WHERE lotissement_id=%s AND id!=%s",
+                        (lotissement, id)
                     )
-                    sum_existing = cursor.fetchone()[0] or 0
-                    new_total = sum_existing + superficie
                 else:
                     cursor.execute(
-                        "SELECT COALESCE(SUM(superficie),0) FROM ilots WHERE lotissement_id = %s",
-                        (lotissement,),
-                    )
-                    sum_existing = cursor.fetchone()[0] or 0
-                    new_total = sum_existing + superficie
-
-                # validate against lotissement superficie
-                if lot_sup is not None and new_total > lot_sup:
-                    # error condition: exceeding lotissement area
-                    return "Erreur: la somme des superficies des ilots dépasse celle du lotissement"
-
-                if existe:
-                    sql = """
-                    UPDATE ilots
-                    SET superficie=%s, statut=%s, description=%s
-                    WHERE id=%s
-                    """
-                    cursor.execute(sql, (superficie, statut, description, id))
-                else:
-                    cursor.execute(
-                        "SELECT nom_projet, agence_id FROM lotissements WHERE id = %s",
+                        "SELECT COALESCE(SUM(superficie), 0) FROM ilots WHERE lotissement_id=%s",
                         (lotissement,)
                     )
+
+                sum_existing = Decimal(str(cursor.fetchone()[0] or 0))
+
+                if lot_sup and (sum_existing + superficie) > Decimal(str(lot_sup)):
+                    return "Erreur : la superficie dépasse celle du lotissement"
+
+                # --- INSERT ou UPDATE de l'îlot ---
+                if not id:
+                    cursor.execute(
+                        "SELECT COUNT(*) FROM ilots WHERE lotissement_id=%s",
+                        (lotissement,)
+                    )
+                    count = cursor.fetchone()[0]
+                    nom_ilot = f"{nom_projet}-I{str(count + 1).zfill(2)}"
+
+                    cursor.execute("""
+                        INSERT INTO ilots (agence_id, lotissement_id, nom_ilot, nombre_lot, superficie, statut, description)
+                        VALUES (%s, %s, %s, %s, %s, %s, %s)
+                    """, (agence_id, lotissement, nom_ilot, int(decoupage_nombre) if decoupage_nombre else 0, superficie, statut, description))
+
+                    ilot_id = cursor.lastrowid
+
+                else:
+                    cursor.execute("""
+                        UPDATE ilots SET nombre_lot=%s, superficie=%s, statut=%s, description=%s WHERE id=%s
+                    """, (int(decoupage_nombre) if decoupage_nombre else 0, superficie, statut, description, id))
+
+                    ilot_id = id
+
+                    cursor.execute("SELECT nom_ilot FROM ilots WHERE id=%s", (id,))
                     row = cursor.fetchone()
-                    if row:
-                        nom_projet, agence_id = row
-                    else:
-                        nom_projet, agence_id = "LOT", None
+                    if not row:
+                        return "Erreur : îlot introuvable après mise à jour"
+                    nom_ilot = row[0]
 
-                    cursor.execute(
-                        "SELECT COUNT(*) FROM ilots WHERE lotissement_id = %s",
-                        (lotissement,)
-                    )
-                    count = cursor.fetchone()[0] or 0
-                    nom_ilot = f"{nom_projet}-I{str(count+1).zfill(2)}"
+                    # Supprimer les anciens lots avant de recréer le découpage
+                    cursor.execute("DELETE FROM lots WHERE ilot_id=%s", (ilot_id,))
 
-                    cursor.execute(
-                        """
-                        INSERT INTO ilots
-                        (agence_id, lotissement_id, nom_ilot, superficie, statut, description)
-                        VALUES (%s,%s,%s,%s,%s,%s)
-                        """,
-                        (
-                            agence_id,
-                            lotissement,
-                            nom_ilot,
-                            superficie,
-                            statut,
-                            description,
-                        ),
-                    )
+                # --- Découpage en lots (optionnel) ---
+                if decoupage_nombre:
+                    cursor.execute("SELECT COUNT(*) FROM lots WHERE ilot_id=%s", (ilot_id,))
+                    count = cursor.fetchone()[0]
+
+                    lots_to_insert = []
+
+                    for i in range(int(decoupage_nombre)):
+                        nom_lot = f"{nom_ilot}-L{str(count + i + 1).zfill(2)}"
+                        lots_to_insert.append((agence_id, ilot_id, nom_lot, decoupage, statut))
+
+                    if decoupage_rest > 0:
+                        nom_lot = f"{nom_ilot}-L{str(count + decoupage_nombre + 1).zfill(2)}"
+                        lots_to_insert.append((agence_id, ilot_id, nom_lot, decoupage_rest, statut))
+                        cursor.execute("""
+                        UPDATE ilots SET nombre_lot WHERE id=%s
+                        """, (int(decoupage_nombre) if decoupage_nombre else 0,id))
+
+                    if lots_to_insert:
+                        cursor.executemany("""
+                            INSERT INTO lots (agence_id, ilot_id, numero_lot, superficie, statut)
+                            VALUES (%s, %s, %s, %s, %s)
+                        """, lots_to_insert)
+
             conn.commit()
             return True
+
+    except pymysql.MySQLError as e:
+        print(f"Erreur MySQL : {e}")
+        return False
+
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
         return False

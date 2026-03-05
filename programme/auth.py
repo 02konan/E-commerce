@@ -12,7 +12,7 @@ def Authentification(utiliteur,mot_pass):
                 FROM utilisateurs
                 JOIN role ON utilisateurs.role = role.id_role
                 JOIN agences ON utilisateurs.agence_id=agences.id
-                where utilisateurs.nom=%s and utilisateurs.mpd=%s
+                where utilisateurs.nom=%s and utilisateurs.mpd=%s and Active=0
                 """
                 cursor.execute(sql, (utiliteur,mot_pass))
                 result = cursor.fetchone()
