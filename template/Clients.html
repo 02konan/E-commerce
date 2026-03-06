@@ -36,6 +36,7 @@
                 <th><i class="fas fa-id-card me-2"></i>Code</th>
                 <th><i class="fas fa-user me-2"></i>Nom&Prenom</th>
                 <th><i class="fas fa-envelope me-2"></i>Email</th>
+                <th><i class="fas fa-id-card me-2"></i>CNI</th>
                 <th><i class="fas fa-phone me-2"></i>Téléphone</th>
                 <th><i class="fas fa-local me-2"></i>Adresse</th>
                 <th><i class="fas fa-cog me-2"></i>Actions</th>
@@ -57,6 +58,7 @@
                   </div>
                 </td>
                 <td>{{item.Email}}</td>
+                <td>{{item.CNI}}</td>
                 <td><code>{{item.telephone}}</code></td>
                 <td><code>{{item.adresse}}</code></td>
                 <td class="text-nowrap">
@@ -70,6 +72,7 @@
                     data-nom="{{item.Nom}}"
                     data-prenom="{{item.Prenom}}"
                     data-email="{{item.Email}}"
+                    data-cni="{{item.CNI}}"
                     data-telephone="{{item.telephone}}"
                     data-adresse="{{item.adresse}}"
                   >
@@ -133,7 +136,6 @@
               />
             </div>
           </div>
-
           <div class="row mb-3">
             <div class="col-md-6">
               <label for="email" class="form-label"><strong>Email*</strong></label>
@@ -145,7 +147,7 @@
             </div>
           </div>
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <label for="Adresse" class="form-label"><strong>Adresse*</strong></label>
               <input
                 type="text"
@@ -155,11 +157,21 @@
                 required
               />
             </div>
-            <div class="col-md-6">
+            <div class="col-md-4">
               <label for="position" class="form-label"><strong>Date*</strong></label>
               <input type="date" class="form-control" name="Date" id="Date" />
             </div>
+            <div class="col-md-4">
+              <label for="position" class="form-label"><strong>Numero CNI*</strong></label>
+              <input type="text" class="form-control" name="cni" id="cni" />
+            </div>
           </div>
+          <!-- <div class="row mb-3">
+            <div class="col-md-12">
+              <label for="phone" class="form-label"><strong>Copie de la CNI*</strong></label>
+              <input type="file" class="form-control" name="copie_cni" id="copie_cni" />
+            </div>
+          </div> -->
           <input type="submit" value="Enregistrer" class="btn" style="background-color: #0F6735; color: white;" />
           <input
             type="reset"
@@ -195,6 +207,7 @@
       document.getElementById("nom").value=this.dataset.nom
       document.getElementById("prenom").value=this.dataset.prenom
       document.getElementById("email").value=this.dataset.email
+      document.getElementById("cni").value=this.dataset.cni
       document.getElementById("adresse").value=this.dataset.adresse
       document.getElementById("telephone").value=this.dataset.telephone
       document.getElementById("Date").value=this.dataset.Date

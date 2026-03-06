@@ -89,7 +89,9 @@ def liste_client(code_agence):
    c.code_client,
    c.email,
    c.telephone,
-   c.adresse
+   c.adresse,
+   c.CNI,
+   c.COPIE
 FROM clients c
 join agences on c.agence_id=agences.id
 WHERE agences.id=%s

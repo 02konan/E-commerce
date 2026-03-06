@@ -352,7 +352,7 @@ def enregistrement_ilots():
         if result is not True:
          flash(str(result), "danger")
         else:
-         flash("Ilot enregistré avec succès.", "success")
+         flash(str(result), "success")
    return redirect(url_for('Page_ilots')) 
 
 @app.route('/Lotissement')
@@ -447,7 +447,9 @@ def page_Client():
                 "Code": d[2] if len(d) > 2 else "",
                 "Email": d[3] if len(d) > 3 else "",
                 "telephone": d[4] if len(d) > 4 else "",
-                "adresse": d[5] if len(d) > 5 else ""
+                "adresse": d[5] if len(d) > 5 else "",
+                "CNI": d[6] if len(d) > 6 else "",
+                "COPIE": d[7] if len(d) > 7 else "",
             }
             table.append(information)
     except Exception as e:
@@ -462,13 +464,15 @@ def enregistrement():
     Prenom=request.form['Prenom']
     telephone = request.form['telephone']
     email = request.form['email']
+    carte_cni = request.form['cni']
     date = request.form['Date']
     adresse = request.form['Adresse']
+    copie_cni=request.form.get['copie_cni']
     agences=session['agences']
     valeurrandom=random.randint(1000, 9999)
     code_client=f"Cli-{agences}-{valeurrandom}"
     
-    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse, email, date)
+    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse,email,carte_cni, copie_cni, date)
     flash("Client enregistré avec succès !", "success")
     return redirect(url_for('page_Client'))
 

@@ -43,7 +43,7 @@ function animateCounter(elementId, targetValue) {
     const element = document.getElementById(elementId);
     if (!element) return;
     
-    const duration = 3000; // 1 seconde
+    const duration = 1000; // 1 seconde
     const startValue = parseInt(element.textContent) || 0;
     const startTime = performance.now();
     

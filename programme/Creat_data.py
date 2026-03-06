@@ -162,9 +162,9 @@ def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=
                     nom_ilot = f"{nom_projet}-I{str(count + 1).zfill(2)}"
 
                     cursor.execute("""
-                        INSERT INTO ilots (agence_id, lotissement_id, nom_ilot, nombre_lot, superficie, statut, description)
+                        INSERT INTO ilots (agence_id, lotissement_id, nom_ilot, nombre_lot,superficie, statut, description)
                         VALUES (%s, %s, %s, %s, %s, %s, %s)
-                    """, (agence_id, lotissement, nom_ilot, int(decoupage_nombre) if decoupage_nombre else 0, superficie, statut, description))
+                    """, (agence_id, lotissement, nom_ilot, int(decoupage_nombre) if decoupage_nombre else 0,superficie, statut, description))
 
                     ilot_id = cursor.lastrowid
 
@@ -180,9 +180,11 @@ def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=
                     if not row:
                         return "Erreur : îlot introuvable après mise à jour"
                     nom_ilot = row[0]
-
+                    
                     # Supprimer les anciens lots avant de recréer le découpage
                     cursor.execute("DELETE FROM lots WHERE ilot_id=%s", (ilot_id,))
+                    # return f"redution{decoupage_nombre}"    
+    
 
                 # --- Découpage en lots (optionnel) ---
                 if decoupage_nombre:
@@ -205,6 +207,7 @@ def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=
                             INSERT INTO lots (agence_id, ilot_id, numero_lot, superficie, statut)
                             VALUES (%s, %s, %s, %s, %s)
                         """, lots_to_insert)
+                            
 
             conn.commit()
             return True
@@ -338,7 +341,7 @@ def creat_historique(fichier, utilisateur,id_utilisateur,type):
         print(f"Erreur MySQL : {e}")
         return False
 
-def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email, date):
+def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email,carte_cni,date):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
@@ -348,16 +351,16 @@ def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email, date):
                 if existe:
                     sql = """
                     UPDATE clients
-                    SET agence_id=%s,Nom=%s, code_client=%s, Prenom=%s, telephone=%s, adresse=%s, email=%s, date=%s
+                    SET agence_id=%s,Nom=%s, code_client=%s, Prenom=%s, telephone=%s, adresse=%s, email=%s, CNI=%s, copie_cni=%s, date=%s
                     WHERE  email=%s
                     """
-                    curseur.execute(sql,(agences ,Nom, code_client, Prenom,telephone,adresse, email, date, email))
+                    curseur.execute(sql,(agences ,Nom, code_client, Prenom,telephone,adresse, email, carte_cni, date, email))
                 else:
                     sql = """
-                    INSERT INTO clients (agence_id, Nom, code_client, Prenom, telephone, adresse, email, date)
-                    VALUES (%s,%s, %s, %s, %s, %s, %s, %s)
+                    INSERT INTO clients (agence_id, Nom, code_client, Prenom, telephone, adresse, email, CNI,COPIE, date)
+                    VALUES (%s,%s, %s, %s, %s, %s, %s, %s, %s)
                     """
-                    curseur.execute(sql, (agences,Nom, code_client, Prenom,telephone,adresse, email, date))
+                    curseur.execute(sql, (agences,Nom, code_client, Prenom,telephone,adresse, email, carte_cni,  date))
 
             conn.commit()
     except pymysql.MySQLError as e:

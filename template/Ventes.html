@@ -133,6 +133,7 @@
             <div class="col-md-6">
               <label class="form-label"><strong>Client*</strong></label>
               <select name="client_id" class="form-select" required>
+                <option value="" required>--Selectioner--</option>
                 {% for c in clients %}
                 <option value="{{ c.id }}">{{ c.nom }} {{ c.Prenom }}</option>
                 {% endfor %}
