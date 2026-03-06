@@ -467,12 +467,11 @@ def enregistrement():
     carte_cni = request.form['cni']
     date = request.form['Date']
     adresse = request.form['Adresse']
-    copie_cni=request.form.get['copie_cni']
     agences=session['agences']
     valeurrandom=random.randint(1000, 9999)
     code_client=f"Cli-{agences}-{valeurrandom}"
     
-    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse,email,carte_cni, copie_cni, date)
+    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse,email,carte_cni, date)
     flash("Client enregistré avec succès !", "success")
     return redirect(url_for('page_Client'))
 

@@ -351,13 +351,13 @@ def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email,carte_c
                 if existe:
                     sql = """
                     UPDATE clients
-                    SET agence_id=%s,Nom=%s, code_client=%s, Prenom=%s, telephone=%s, adresse=%s, email=%s, CNI=%s, copie_cni=%s, date=%s
+                    SET agence_id=%s,Nom=%s, code_client=%s, Prenom=%s, telephone=%s, adresse=%s, email=%s, CNI=%s,  date=%s
                     WHERE  email=%s
                     """
                     curseur.execute(sql,(agences ,Nom, code_client, Prenom,telephone,adresse, email, carte_cni, date, email))
                 else:
                     sql = """
-                    INSERT INTO clients (agence_id, Nom, code_client, Prenom, telephone, adresse, email, CNI,COPIE, date)
+                    INSERT INTO clients (agence_id, Nom, code_client, Prenom, telephone, adresse, email, CNI, date)
                     VALUES (%s,%s, %s, %s, %s, %s, %s, %s, %s)
                     """
                     curseur.execute(sql, (agences,Nom, code_client, Prenom,telephone,adresse, email, carte_cni,  date))
