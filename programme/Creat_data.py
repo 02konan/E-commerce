@@ -22,7 +22,7 @@ def Decoupage(superficie_totale, taille_lot):
 
     return nombre_lot, reste  
 
-def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Date, id, agences):
+def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_iLots,Nombre_Lots, Status, Date, id, agences):
     try:
         Superficie = Decimal(Superficie)
         Nombre_Lots = int(Nombre_Lots) or 0
@@ -33,7 +33,7 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
 
                 # Vérifier si le lotissement existe
                 cursor.execute("""
-                    SELECT superficie_totale, nombre_lots
+                    SELECT superficie_totale,nombre_ilots, nombre_lots
                     FROM lotissements
                     WHERE id=%s AND agence_id=%s
                 """, (id, agences))
@@ -45,12 +45,12 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
                     sql_insert = """
                         INSERT INTO lotissements
                         (agence_id, localite_id, nom_projet,
-                         superficie_totale, nombre_lots, statut, date)
-                        VALUES (%s,%s,%s,%s,%s,%s,%s)
+                         superficie_totale,nombre_ilots, nombre_lots, statut, date)
+                        VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
                     """
                     cursor.execute(sql_insert, (
                         agences, Localite, Nom_Projet,
-                        valeur, Nombre_Lots, Status, Date
+                        valeur, Nombre_iLots, Nombre_Lots, Status, Date
                     ))
 
                     # Mise à jour de la superficie de la localité
@@ -67,15 +67,19 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_Lots, Status, Dat
                     # Mise à jour du lotissement
                     cursor.execute("""
                         UPDATE lotissements
-                        SET nom_projet=%s,
+                        SET localite_id=%s,
+                            nom_projet=%s,
                             superficie_totale=%s,
+                            nombre_ilots=%s,
                             nombre_lots=%s,
                             statut=%s,
                             date=%s
                         WHERE id=%s AND agence_id=%s
                     """, (
+                        Localite,
                         Nom_Projet,
                         valeur,
+                        Nombre_iLots,
                         Nombre_Lots,
                         Status,
                         Date,

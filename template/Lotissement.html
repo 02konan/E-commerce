@@ -81,6 +81,7 @@
                 <th><i class="fas fa-map me-1 fa-fw"></i>Localité</th>
                 <th><i class="fas fa-city me-1 fa-fw"></i>Nom du Projet</th>
                 <th><i class="fas fa-ruler-combined me-1 fa-fw"></i>Superficie Total</th>
+                <th><i class="fas fa-th me-1 fa-fw"></i>Nombre de lots</th>
                 <th><i class="fas fa-th-large me-1 fa-fw"></i>Nombre de ilots</th>
                 <th><i class="fas fa-calendar me-1 fa-fw"></i>Date</th>
                 <th><i class="fas fa-filter me-1 fa-fw"></i>Statut</th>
@@ -94,6 +95,7 @@
                 <td>{{ l.projet }}</td>
                 <td>{{ l.superficie if l.superficie is not none else 0 }} m²</td>
                 <td>{{ l.nombre_lots if l.nombre_lots is not none else 0 }} (lots)</td>
+                <td>{{ l.nombre_ilots if l.nombre_ilots is not none else 0 }} (ilots)</td>
                 <td>{{ l.date_lotis }}</td>
                 <td>
                   <span class="badge bg-{{ 'success' if l.status=='Terminer' else 'warning' }}">
@@ -109,8 +111,9 @@
                      data-id="{{ l.id }}"
                      data-ville="{{ l.ville }}"
                      data-projet="{{ l.projet }}"
-                     data-superficie="0.00"
+                     data-superficie="{{ l.superficie if l.superficie is not none else 0 }}"
                      data-nombre_lots="{{ l.nombre_lots }}"
+                     data-nombre_ilots="{{ l.nombre_ilots }}"
                      data-status="{{ l.status }}"
                      data-date_lotis="{{ l.date_lotis }}"
                      >
@@ -158,18 +161,22 @@
 
             <div class="col-md-6">
               <label class="form-label"><strong>Superficie (ha)*</strong></label>
-              <input type="text" class="form-control" name="Superficie" maxlength="3" required>
+              <input type="text" class="form-control" name="Superficie" maxlength="4" required>
             </div>
           </div>
 
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <label class="form-label"><strong>Nombre de Ilots*</strong></label>
               <input type="number" class="form-control"
-                     name="nombre" placeholder="0 par defaut">
+                     name="nombre_ilots" placeholder="0 par defaut">
             </div>
-
-            <div class="col-md-6">
+            <div class="col-md-4">
+              <label class="form-label"><strong>Nombre de Lots*</strong></label>
+              <input type="number" class="form-control"
+                     name="nombre_lots" placeholder="0 par defaut">
+            </div>
+            <div class="col-md-4">
               <label class="form-label"><strong>Date*</strong></label>
               <input type="date" class="form-control"
                      name="Date" required>
@@ -231,20 +238,24 @@
             </div>
 
             <div class="col-md-6">
-              <label class="form-label"><strong>Superficie (m²)*</strong></label>
+              <label class="form-label"><strong>Superficie (ha)*</strong></label>
               <input type="text" class="form-control"
                      name="Superficie" id="Superficie_edit" required>
             </div>
           </div>
 
           <div class="row mb-3">
-            <div class="col-md-6">
+            <div class="col-md-4">
               <label class="form-label"><strong>Nombre de Ilots*</strong></label>
               <input type="number" class="form-control"
-                     name="nombre" id="nombre_edit">
+                     name="nombre_ilots" id="nombre_ilots_edit">
             </div>
-
-            <div class="col-md-6">
+            <div class="col-md-4">
+              <label class="form-label"><strong>Nombre de lots*</strong></label>
+              <input type="number" class="form-control"
+                     name="nombre_lots" id="nombre_lots_edit" required>
+            </div>
+            <div class="col-md-4">
               <label class="form-label"><strong>Date*</strong></label>
               <input type="date" class="form-control"
                      name="Date" id="Date_edit" required>
@@ -353,9 +364,10 @@ document.querySelectorAll(".btn-edit").forEach(button=>{
     document.getElementById("id_edit").value=this.dataset.id
     document.getElementById("ville_edit").value=this.dataset.ville
     document.getElementById("nom_pojet_edit").value=this.dataset.projet
-    document.getElementById("Superficie_edit").value=this.dataset.superficie
+    document.getElementById("Superficie_edit").value=this.dataset.superficie/10000
     document.getElementById("status_edit").value=this.dataset.status
-    document.getElementById("nombre_edit").value=this.dataset.nombre_lots
+    document.getElementById("nombre_ilots_edit").value=this.dataset.nombre_ilots
+    document.getElementById("nombre_lots_edit").value=this.dataset.nombre_lots
     document.getElementById("Date_edit").value=this.dataset.date_lotis
   })
 })

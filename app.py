@@ -372,8 +372,9 @@ def Page_Lotissement():
                 "projet": index[2] if len(index) > 2 else "",
                 "superficie": index[3] if len(index) > 3 else "",
                 "nombre_lots": index[4] if len(index) > 4 else "",
-                "status": index[5] if len(index) > 5 else "",
-                "date_lotis": index[6].strftime("%d-%m-%Y") if len(index) > 6 else "",
+                "nombre_ilots": index[5] if len(index) > 5 else "",
+                "status": index[6] if len(index) > 6 else "",
+                "date_lotis": index[7].strftime("%d-%m-%Y") if len(index) > 7 else "",
             }
             table_lotis.append(information_lotis)
         
@@ -398,10 +399,11 @@ def enregistrement_lotissement():
         Localite=request.form['localite'] or None
         Nom_Projet=request.form['nom_pojet']
         Superficie=request.form['Superficie']
-        Nombre_Lots=request.form['nombre'] or 0
+        Nombre_iLots=request.form['nombre_ilots'] or 0
+        Nombre_Lots=request.form['nombre_lots'] or 0
         Status=request.form['status']
         Date=request.form['Date']
-        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences)
+        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_iLots,Nombre_Lots,Status,Date,id,agences)
     if id:
         flash(f'Lotissement {Nom_Projet} a bien été modifié',"primary")
     else:
@@ -568,7 +570,7 @@ def intf_Parametres():
 
 @app.route('/utilisateurs')
 @login_required
-def Page_utilistaeur():
+def Page_utilisateur():
     data=read_idrole()
     liste_users=liste_utilisateur(session['agences'])
     table = []
@@ -602,7 +604,7 @@ def ajouter_utilisateur():
         AgrenceUtilisateur = int(session['agences'])
         passUtilisateur = request.form['pass']
         cret_User(NomUtilisateur, EmailUtilisateur, RoleUtilisateur, AgrenceUtilisateur,passUtilisateur)
-    return redirect(url_for('lister_utilisateurs'))
+    return redirect(url_for('Page_utilisateur'))
 
 
 @app.route('/logout')
