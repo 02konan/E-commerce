@@ -9,7 +9,7 @@
       {% with messages = get_flashed_messages(with_categories=true) %}
         {% if messages %}
           {% for category, message in messages %}
-            <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else 'danger' }} border-0 mb-2"
+            <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else 'primary' if category == 'primary' else 'danger' }} border-0 mb-2"
                  role="alert" aria-live="assertive" aria-atomic="true">
               <div class="d-flex">
                 <div class="toast-body">
@@ -111,7 +111,7 @@
                      data-id="{{ l.id }}"
                      data-ville="{{ l.ville }}"
                      data-projet="{{ l.projet }}"
-                     data-superficie="{{ l.superficie if l.superficie is not none else 0 }}"
+                     data-superficie="{{ l.superficie}}"
                      data-nombre_lots="{{ l.nombre_lots }}"
                      data-nombre_ilots="{{ l.nombre_ilots }}"
                      data-status="{{ l.status }}"

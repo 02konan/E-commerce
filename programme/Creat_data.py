@@ -21,19 +21,19 @@ def Decoupage(superficie_totale, taille_lot):
     reste = superficie % taille
 
     return nombre_lot, reste  
-
-def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_iLots,Nombre_Lots, Status, Date, id, agences):
+def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_iLots, Nombre_Lots, Status, Date, id, agences):
     try:
-        Superficie = Decimal(Superficie)
+        Superficie = Decimal(str(Superficie))
         Nombre_Lots = int(Nombre_Lots) or 0
-        valeur=Convertiseur(Superficie)
+        Nombre_iLots = int(Nombre_iLots) or 0
+        valeur = Convertiseur(Superficie)
 
         with connexion() as conn:
             with conn.cursor() as cursor:
 
                 # Vérifier si le lotissement existe
                 cursor.execute("""
-                    SELECT superficie_totale,nombre_ilots, nombre_lots
+                    SELECT superficie_totale, nombre_ilots, nombre_lots
                     FROM lotissements
                     WHERE id=%s AND agence_id=%s
                 """, (id, agences))
@@ -41,19 +41,22 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_iLots,Nombre_Lots
                 existe = cursor.fetchone()
 
                 if not existe:
-                    # Création du lotissement
-                    sql_insert = """
+                    # ── Création du lotissement ──────────────────────────────
+                    cursor.execute("""
                         INSERT INTO lotissements
                         (agence_id, localite_id, nom_projet,
-                         superficie_totale,nombre_ilots, nombre_lots, statut, date)
+                         superficie_totale, nombre_ilots, nombre_lots, statut, date)
                         VALUES (%s,%s,%s,%s,%s,%s,%s,%s)
-                    """
-                    cursor.execute(sql_insert, (
-                        agences, Localite, Nom_Projet,
-                        valeur, Nombre_iLots, Nombre_Lots, Status, Date
-                    ))
+                        RETURNING id
+                    """, (agences, Localite, Nom_Projet,
+                          valeur, Nombre_iLots, Nombre_Lots, Status, Date))
 
-                    # Mise à jour de la superficie de la localité
+                    lotissement_id = cursor.fetchone()[0]
+
+                    # ── Création automatique des îlots ───────────────────────
+                    _creer_ilots(cursor, lotissement_id, Nom_Projet, Nombre_iLots, agences)
+
+                    # ── Mise à jour superficie localité ──────────────────────
                     cursor.execute("""
                         UPDATE localites
                         SET superficie_totale = COALESCE(superficie_totale, 0) + %s
@@ -61,33 +64,23 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_iLots,Nombre_Lots
                     """, (valeur, Localite))
 
                 else:
-                    ancienne_superficie = existe[0]
-                    ancien_nombre = existe[1]
+                    ancienne_superficie  = existe[0]
+                    ancien_nombre_ilots  = existe[1]
 
-                    # Mise à jour du lotissement
+                    # ── Mise à jour du lotissement ───────────────────────────
                     cursor.execute("""
                         UPDATE lotissements
-                        SET localite_id=%s,
-                            nom_projet=%s,
-                            superficie_totale=%s,
-                            nombre_ilots=%s,
-                            nombre_lots=%s,
-                            statut=%s,
-                            date=%s
+                        SET localite_id=%s, nom_projet=%s, superficie_totale=%s,
+                            nombre_ilots=%s, nombre_lots=%s, statut=%s, date=%s
                         WHERE id=%s AND agence_id=%s
-                    """, (
-                        Localite,
-                        Nom_Projet,
-                        valeur,
-                        Nombre_iLots,
-                        Nombre_Lots,
-                        Status,
-                        Date,
-                        id,
-                        agences
-                    ))
+                    """, (Localite, Nom_Projet, valeur,
+                          Nombre_iLots, Nombre_Lots, Status, Date,
+                          id, agences))
 
-                    # Ajustement de la superficie de la localité
+                    # ── Synchronisation des îlots si le nombre a changé ──────
+                    _synchroniser_ilots(cursor, id, Nom_Projet, agences, ancien_nombre_ilots, Nombre_iLots)
+
+                    # ── Ajustement superficie localité ───────────────────────
                     difference = Superficie - ancienne_superficie
                     cursor.execute("""
                         UPDATE localites
@@ -98,10 +91,86 @@ def Creat_Lotissement(Localite, Nom_Projet, Superficie, Nombre_iLots,Nombre_Lots
             conn.commit()
             return True
 
-    except pymysql.MySQLError as e:
-        conn.rollback()
-        print(f"Erreur MySQL : {e}")
+    except Exception as e:
+        print(f"Erreur Creat_Lotissement : {e}")
         return False
+
+
+def _creer_ilots(cursor, lotissement_id: int, nom_projet: str, nombre: int, agence_id: int) -> None:
+    """Insère `nombre` îlots numérotés pour un lotissement donné."""
+    if nombre <= 0:
+        return
+
+    ilots = [
+        (
+            agence_id,
+            lotissement_id,
+            f"{nom_projet}-I{str(i).zfill(2)}",
+            "Disponible",
+            f"Ilot créé automatiquement lors de la création du lotissement {nom_projet}"
+        )
+        for i in range(1, nombre + 1)
+    ]
+
+    # DEBUG — à retirer une fois le problème résolu
+    print(f"[DEBUG] Données à insérer : {ilots}")
+
+    try:
+        cursor.executemany("""
+            INSERT INTO ilots (agence_id, lotissement_id, nom_ilot, statut, description)
+            VALUES (%s, %s, %s, %s, %s)
+        """, ilots)
+
+        # Vérification immédiate après insertion
+        cursor.execute("""
+            SELECT id, nom_ilot, statut, description
+            FROM ilots
+            WHERE lotissement_id = %s
+        """, (lotissement_id,))
+
+        inseres = cursor.fetchall()
+        print(f"[DEBUG] Îlots insérés en base : {inseres}")
+
+    except Exception as e:
+        print(f"[ERREUR] Insertion îlots échouée : {e}")
+        raise
+
+def _synchroniser_ilots(cursor, lotissement_id: int, nom_projet: str,
+                         agence_id: int, ancien: int, nouveau: int) -> None:
+    """
+    Met les îlots en cohérence après une modification du nombre :
+      • nouveau > ancien  → crée les îlots manquants
+      • nouveau < ancien  → supprime les îlots en excès (sans lots associés)
+      • nouveau == ancien → rien à faire
+    """
+    if nouveau == ancien:
+        return
+
+    if nouveau > ancien:
+        ilots_a_ajouter = [
+            (agence_id, lotissement_id, f"{nom_projet}-I{str(i).zfill(2)}")
+            for i in range(ancien + 1, nouveau + 1)
+        ]
+        cursor.executemany("""
+            INSERT INTO ilots (agence_id, lotissement_id, nom_ilot)
+            VALUES (%s, %s, %s)
+        """, ilots_a_ajouter)
+
+    else:
+        # Supprimer les îlots en excès sans lots associés
+        # On identifie les îlots à supprimer par leur nom_ilot (ex: PROJET-I05, I06...)
+        ilots_a_supprimer = [
+            f"{nom_projet}-I{str(i).zfill(2)}"
+            for i in range(nouveau + 1, ancien + 1)
+        ]
+        cursor.executemany("""
+            DELETE FROM ilots
+            WHERE lotissement_id = %s
+              AND nom_ilot = %s
+              AND id NOT IN (
+                  SELECT DISTINCT ilot_id FROM lots WHERE ilot_id IS NOT NULL
+              )
+        """, [(lotissement_id, nom) for nom in ilots_a_supprimer])
 
 def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=None):
     try:

@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
-from programme.read_superadmin import Card_data,read_admin_presence,pointage_admin_invalid
+from programme.read_superadmin import Card_data
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
 from programme.Creat_data import Creat_document,Decoupage,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
@@ -399,8 +399,26 @@ def enregistrement_lotissement():
         Localite=request.form['localite'] or None
         Nom_Projet=request.form['nom_pojet']
         Superficie=request.form['Superficie']
+        if Superficie:
+            try:
+                Superficie =Superficie.replace(',', '.')
+            except ValueError:
+                flash("Superficie doit être un nombre valide.", "danger")
+                return redirect(url_for('Page_Lotissement'))
         Nombre_iLots=request.form['nombre_ilots'] or 0
         Nombre_Lots=request.form['nombre_lots'] or 0
+        if Nombre_iLots:
+            try:
+                Nombre_iLots = int(Nombre_iLots)
+            except ValueError:
+                flash("Nombre d'ilots doit être un entier valide.", "danger")
+                return redirect(url_for('Page_Lotissement'))
+        if Nombre_Lots:
+            try:
+                Nombre_Lots = int(Nombre_Lots)
+            except ValueError:
+                flash("Nombre de lots doit être un entier valide.", "danger")
+                return redirect(url_for('Page_Lotissement'))
         Status=request.form['status']
         Date=request.form['Date']
         Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_iLots,Nombre_Lots,Status,Date,id,agences)
