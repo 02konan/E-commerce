@@ -145,7 +145,7 @@ def liste_rapports():
 def api_realestate_dashboard():
    
     try:
-        data_card=Card_data()
+        data_card=Card_data(session['agences'])
         if data_card:
             total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite,propriete=data_card
             
@@ -244,7 +244,7 @@ def Page_lots():
             "superficie": lot[2] if len(lot) > 2 else "",
             "statut": lot[3] if len(lot) > 3 else "",
             "prix": lot[4] if len(lot) > 4 else "",
-            "id": lot[5] if len(lot) > 5 else ""
+            "id": lot[5] if len(lot) > 5 else "",
         })
 
     
@@ -352,7 +352,7 @@ def enregistrement_ilots():
         if result is not True:
          flash(str(result), "danger")
         else:
-         flash(str(result), "success")
+         flash("Îlot enregistré avec succès.", "success")
    return redirect(url_for('Page_ilots')) 
 
 @app.route('/Lotissement')

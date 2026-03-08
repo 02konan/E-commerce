@@ -193,11 +193,7 @@
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Îlot*</strong></label>
-              <select class="form-select" name="id_ilot" id="edit_ilot" disabled required>
-                {% for ilot in ilots %}
-                  <option value="{{ ilot['ilot_id'] }}">{{ ilot['nom_ilot'] }}</option>
-                {% endfor %}
-              </select>
+              <input type="text" class="form-control" name="id_ilot" id="edit_code_ilot" disabled>
             </div>
 
             <div class="col-md-6">
@@ -314,7 +310,7 @@
 document.querySelectorAll(".btn-edit").forEach(button => {
   button.addEventListener("click", function () {
     document.getElementById("edit_id_lot").value = this.dataset.id;
-    document.getElementById("edit_ilot").value = this.dataset.ilot;
+    document.getElementById("edit_code_ilot").value = this.dataset.ilot;
     document.getElementById("edit_superficie").value = this.dataset.superficie;
     document.getElementById("edit_statut").value = this.dataset.statut;
     document.getElementById("edit_prix").value = this.dataset.prix;
