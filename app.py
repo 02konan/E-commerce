@@ -550,6 +550,7 @@ def page_Ventes():
 @login_required
 def enregistrement_ventes():
     if request.method=="POST":
+       vent_id=request.form['vente_id'] or None
        lot_id=request.form['lot_id']
        client_id=request.form['client_id']
        prix_vente = request.form['montant']
@@ -557,7 +558,7 @@ def enregistrement_ventes():
        agence_id=session['agences']
        valeurrandom=random.randint(1000, 9999)
        code_vente=f"VEN-{agence_id}-{valeurrandom}"
-    Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente)
+    Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente,vent_id)
     return redirect(url_for("page_Ventes"))
 
 # Administration

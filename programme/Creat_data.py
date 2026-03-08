@@ -447,31 +447,53 @@ def Creat_Client(code_client,agences,Nom,Prenom,telephone,adresse, email,carte_c
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
 
-def Creat_Vente(lot_id, client_id, prix_vente,	date_vente,agence_id,id):
+def Creat_Vente(lot_id, client_id, prix_vente, date_vente, agence_id, code_vente, vente_id=None):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
-                curseur.execute("SELECT COUNT(*) FROM ventes WHERE id = %s", (id,))
+                curseur.execute("SELECT COUNT(*) FROM ventes WHERE id = %s", (vente_id,))
                 existe = curseur.fetchone()[0]
-                curseur.execute("SELECT id,statut FROM lots WHERE id=%s",(lot_id))
-               
 
                 if existe:
+                    # Récupérer l'ancien lot_id avant modification
+                    curseur.execute("SELECT lot_id FROM ventes WHERE id = %s", (vente_id,))
+                    ancien_lot = curseur.fetchone()
+                    ancien_lot_id = ancien_lot[0] if ancien_lot else None
+
+                    # Mettre à jour la vente
                     sql = """
-                    UPDATE ventes
-                    SET lot_id=%s,client_id=%s, prix_vente=%s, date_vente=%s, agence_id=%s, id=%s
-                    WHERE  id=%s
+                        UPDATE ventes
+                        SET lot_id=%s, client_id=%s, prix_vente=%s, date_vente=%s, agence_id=%s
+                        WHERE id=%s
                     """
-                    curseur.execute(sql,(lot_id, client_id, prix_vente,	date_vente,agence_id,id))
-                   
-                    
+                    curseur.execute(sql, (lot_id, client_id, prix_vente, date_vente, agence_id, vente_id))
+
+                    # Si le lot a changé, remettre l'ancien en Disponible
+                    if ancien_lot_id and ancien_lot_id != lot_id:
+                        curseur.execute(
+                            "UPDATE lots SET statut='Disponible', vendu=0 WHERE id=%s",
+                            (ancien_lot_id,)
+                        )
+
+                    # Marquer le nouveau lot comme Vendu
+                    curseur.execute(
+                        "UPDATE lots SET statut='Vendu', vendu=1 WHERE id=%s",
+                        (lot_id,)
+                    )
+
                 else:
+                    # Insertion nouvelle vente
                     sql = """
-                    INSERT INTO ventes (lot_id, client_id, prix_vente, date_vente, agence_id)
-                    VALUES (%s,%s, %s, %s, %s)
+                        INSERT INTO ventes (lot_id, client_id, prix_vente, date_vente, agence_id)
+                        VALUES (%s, %s, %s, %s, %s)
                     """
-                    curseur.execute(sql, (lot_id, client_id, prix_vente,date_vente,agence_id))
-                    curseur.execute("UPDATE lots JOIN ventes on lots.id=ventes.lot_id SET lots.statut='Vendu',lots.vendu=1 WHERE lots.id=%s",(lot_id,))
+                    curseur.execute(sql, (lot_id, client_id, prix_vente, date_vente, agence_id))
+
+                    # Marquer le lot comme Vendu
+                    curseur.execute(
+                        "UPDATE lots SET statut='Vendu', vendu=1 WHERE id=%s",
+                        (lot_id,)
+                    )
 
             conn.commit()
     except pymysql.MySQLError as e:

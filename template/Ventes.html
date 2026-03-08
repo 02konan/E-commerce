@@ -143,6 +143,7 @@
             <div class="col-md-6">
               <label class="form-label"><strong>Lot*</strong></label>
               <select name="lot_id" class="form-select" required>
+                <option value="" required>--Selectioner--</option>
                 {% for l in lots %}
                 <option value="{{ l.id }}">{{ l.numero }}</option>
                 {% endfor %}
@@ -192,42 +193,32 @@
       <div class="modal-body">
         <form action="/Ventes" method="POST">
 
-          <input type="hidden" name="vente_id" id="edit_vente_id">
+          <input type="text" name="vente_id" id="edit_vente_id">
 
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Client*</strong></label>
-              <select name="client_id"
-                      id="edit_client_id"
-                      class="form-select"
-                      required>
-                {% for v in ventes %}
-                <option value="{{ v.client_id }}">{{ v.client_nom }} {{ v.client_prenom }}</option>
+              <select name="client_id" id="edit_client_id" class="form-select"required>
+                <option value="" required>--Selectioner--</option>
+                {% for c in clients %}
+                <option value="{{ c.id }}">{{ c.nom }} {{ c.Prenom }}</option>
                 {% endfor %}
               </select>
             </div>
 
             <div class="col-md-6">
               <label class="form-label"><strong>Lot*</strong></label>
-              <select name="lot_id"
-                      id="edit_lot_id"
-                      class="form-select"
-                      required>
-                {% for v in ventes %}
-                <option value="{{ v.lot_id }}">{{ v.lot_numero }}</option>
+              <select name="lot_id" id="edit_lot_id" class="form-select" required>
+                {% for l in lots %}
+                <option value="{{ l.id }}">{{ l.numero }}</option>
                 {% endfor %}
               </select>
             </div>
           </div>
-
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Date*</strong></label>
-              <input type="date"
-                     name="date"
-                     id="edit_date"
-                     class="form-control"
-                     required>
+              <input type="date" name="date" id="edit_date" class="form-control"  required>
             </div>
 
             <div class="col-md-6">

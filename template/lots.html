@@ -74,7 +74,7 @@
                   {% for lot in lots %}
                   <tr>
                     <td>{{ lot.nom_ilot|default('N/A') }}</td>
-                    <td><code>LOT-{{ loop.index }}</code></td>
+                    <td><code>{{ lot.numero_lot|default('N/A') }}</code></td>
                     <td>{{ lot.superficie|default(0) }}</td>
                     <td>{{ lot.prix|default(0) }}</td>
                     <td><span class="badge bg-{{'success' if lot.statut=='Disponible' else 'primary' if lot.statut=='Réservé' else 'danger'}}"><i class="fas fa-{{'check-circle' if lot.statut=='Disponible' else 'clock' if lot.statut == 'Reservé' else 'times-circle'}} me-1"></i>{{lot.statut}}</span></td>
