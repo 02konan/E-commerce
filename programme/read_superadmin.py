@@ -49,6 +49,18 @@ def Card_data(agence_id):
                    ORDER BY lots.id DESC
                    Limit 10
                """
+            chart_revenue_sql="""
+            SELECT 
+            l.nom_projet AS lotissements,
+            SUM(v.prix_vente) AS revenu
+            FROM ventes v
+            JOIN lots lo ON v.lot_id = lo.id
+            JOIN ilots i ON lo.ilot_id = i.id
+            JOIN lotissements l ON i.lotissement_id = l.id
+            WHERE v.agence_id = %s
+            GROUP BY l.id, l.nom_projet
+            ORDER BY l.nom_projet;
+            """
            
             # --- Exécution ---
             cursor.execute(Localité_sql, (agence_id,))
@@ -80,6 +92,8 @@ def Card_data(agence_id):
 
             cursor.execute(propriete_sql, (agence_id,))
             propriete = cursor.fetchall()
+            cursor.execute(chart_revenue_sql, (agence_id,))
+            chart_revenue = cursor.fetchall()
 
             return (
                 total_localité,
@@ -91,15 +105,16 @@ def Card_data(agence_id):
                 total_Prevision,
                 total_revenue,
                 derniere_activite,
-                propriete
+                propriete,
+                chart_revenue
             )
 
     except Exception as e:
         print("Erreur lors de la lecture des données du tableau de bord (Admin) :", e)
-        return (0, 0, 0,0, 0, 0, 0,0, [], [])
+        return (0, 0, 0,0, 0, 0, 0,0, [], [], [])
     except pymysql.MySQLError as e:
         print("Erreur lors de la lecture des données sql :", e)
-        return (0, 0, 0,0, 0, 0, 0,0, [], [])
+        return (0, 0, 0,0, 0, 0, 0,0, [], [], [])
 
 # def read_admin_presence():
 #     try:
@@ -235,174 +250,174 @@ def Card_data(agence_id):
 #         return []
 
 # def data_chatjs():
-#     try:
-#         data_base = connexion()
-#         with data_base.cursor() as cursor:
-#             # --- Présents aujourd’hui ---
-#             sql2 = """
-#  WITH jours AS (
-#     SELECT CURDATE() - INTERVAL n DAY AS jour
-#     FROM (
-#         SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 
-#         UNION SELECT 4 UNION SELECT 5 UNION SELECT 6
-#     ) AS nums
-# )
-# SELECT 
-#     CASE DAYOFWEEK(j.jour)
-#         WHEN 1 THEN 'Dimanche'
-#         WHEN 2 THEN 'Lundi'
-#         WHEN 3 THEN 'Mardi'
-#         WHEN 4 THEN 'Mercredi'
-#         WHEN 5 THEN 'Jeudi'
-#         WHEN 6 THEN 'Vendredi'
-#         WHEN 7 THEN 'Samedi'
-#     END AS jour_francais,
-#     COUNT(lp.IDEmploye) AS nb_presences
-# FROM jours j
-# LEFT JOIN (
-#     SELECT 
-#         IDEmploye, 
-#         DATE(date_pointage) AS jour_pointage
-#     FROM pointages
-#     GROUP BY IDEmploye, DATE(date_pointage)
-#     HAVING COUNT(*) >= 2
-# ) AS lp
-# ON lp.jour_pointage = j.jour
-# GROUP BY j.jour
-# ORDER BY 
-#     CASE DAYOFWEEK(j.jour)
-#         WHEN 2 THEN 1
-#         WHEN 3 THEN 2
-#         WHEN 4 THEN 3
-#         WHEN 5 THEN 4
-#         WHEN 6 THEN 5
-#         WHEN 7 THEN 6
-#         WHEN 1 THEN 7
-#     END;
-# """
+    try:
+        data_base = connexion()
+        with data_base.cursor() as cursor:
+            # --- Présents aujourd’hui ---
+            sql2 = """
+ WITH jours AS (
+    SELECT CURDATE() - INTERVAL n DAY AS jour
+    FROM (
+        SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 
+        UNION SELECT 4 UNION SELECT 5 UNION SELECT 6
+    ) AS nums
+)
+SELECT 
+    CASE DAYOFWEEK(j.jour)
+        WHEN 1 THEN 'Dimanche'
+        WHEN 2 THEN 'Lundi'
+        WHEN 3 THEN 'Mardi'
+        WHEN 4 THEN 'Mercredi'
+        WHEN 5 THEN 'Jeudi'
+        WHEN 6 THEN 'Vendredi'
+        WHEN 7 THEN 'Samedi'
+    END AS jour_francais,
+    COUNT(lp.IDEmploye) AS nb_presences
+FROM jours j
+LEFT JOIN (
+    SELECT 
+        IDEmploye, 
+        DATE(date_pointage) AS jour_pointage
+    FROM pointages
+    GROUP BY IDEmploye, DATE(date_pointage)
+    HAVING COUNT(*) >= 2
+) AS lp
+ON lp.jour_pointage = j.jour
+GROUP BY j.jour
+ORDER BY 
+    CASE DAYOFWEEK(j.jour)
+        WHEN 2 THEN 1
+        WHEN 3 THEN 2
+        WHEN 4 THEN 3
+        WHEN 5 THEN 4
+        WHEN 6 THEN 5
+        WHEN 7 THEN 6
+        WHEN 1 THEN 7
+    END;
+"""
 
-#             # --- Retardataires aujourd’hui ---
-#             sql3 = """WITH jours AS (
-#     SELECT CURDATE() - INTERVAL n DAY AS jour
-#     FROM (
-#         SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3
-#         UNION SELECT 4 UNION SELECT 5 UNION SELECT 6
-#     ) AS nums
-# ),
-# retardataires AS (
-#     SELECT 
-#         p.IDEmploye,
-#         DATE(p.date_pointage) AS jour_pointage,
-#         MIN(TIME(p.date_pointage)) AS heure_arrivee_reelle,
-#         pr.heure_arrivee AS heure_cours
-#     FROM pointages p
-#     JOIN Programme pr 
-#         ON pr.professeur_code = p.IDEmploye
-#         AND pr.jour = CASE DAYOFWEEK(p.date_pointage)
-#                         WHEN 1 THEN 'Dimanche'
-#                         WHEN 2 THEN 'Lundi'
-#                         WHEN 3 THEN 'Mardi'
-#                         WHEN 4 THEN 'Mercredi'
-#                         WHEN 5 THEN 'Jeudi'
-#                         WHEN 6 THEN 'Vendredi'
-#                         WHEN 7 THEN 'Samedi'
-#                       END
-#     WHERE p.Status = 'Arrivée enregistrée'
-#       AND p.date_pointage >= CURDATE() - INTERVAL 6 DAY
-#     GROUP BY p.IDEmploye, DATE(p.date_pointage), pr.heure_arrivee
-#     HAVING heure_arrivee_reelle > heure_cours
-# )
-# SELECT 
-#     CASE DAYOFWEEK(j.jour)
-#         WHEN 1 THEN 'Dimanche'
-#         WHEN 2 THEN 'Lundi'
-#         WHEN 3 THEN 'Mardi'
-#         WHEN 4 THEN 'Mercredi'
-#         WHEN 5 THEN 'Jeudi'
-#         WHEN 6 THEN 'Vendredi'
-#         WHEN 7 THEN 'Samedi'
-#     END AS jour_francais,
-#     COUNT(r.IDEmploye) AS nb_retard
-# FROM jours j
-# LEFT JOIN retardataires r 
-#        ON r.jour_pointage = j.jour
-# GROUP BY j.jour
-# ORDER BY 
-#     CASE DAYOFWEEK(j.jour)
-#         WHEN 2 THEN 1  -- Lundi
-#         WHEN 3 THEN 2  -- Mardi
-#         WHEN 4 THEN 3  -- Mercredi
-#         WHEN 5 THEN 4  -- Jeudi
-#         WHEN 6 THEN 5  -- Vendredi
-#         WHEN 7 THEN 6  -- Samedi
-#         WHEN 1 THEN 7  -- Dimanche
-#     END;
+            # --- Retardataires aujourd’hui ---
+            sql3 = """WITH jours AS (
+    SELECT CURDATE() - INTERVAL n DAY AS jour
+    FROM (
+        SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3
+        UNION SELECT 4 UNION SELECT 5 UNION SELECT 6
+    ) AS nums
+),
+retardataires AS (
+    SELECT 
+        p.IDEmploye,
+        DATE(p.date_pointage) AS jour_pointage,
+        MIN(TIME(p.date_pointage)) AS heure_arrivee_reelle,
+        pr.heure_arrivee AS heure_cours
+    FROM pointages p
+    JOIN Programme pr 
+        ON pr.professeur_code = p.IDEmploye
+        AND pr.jour = CASE DAYOFWEEK(p.date_pointage)
+                        WHEN 1 THEN 'Dimanche'
+                        WHEN 2 THEN 'Lundi'
+                        WHEN 3 THEN 'Mardi'
+                        WHEN 4 THEN 'Mercredi'
+                        WHEN 5 THEN 'Jeudi'
+                        WHEN 6 THEN 'Vendredi'
+                        WHEN 7 THEN 'Samedi'
+                      END
+    WHERE p.Status = 'Arrivée enregistrée'
+      AND p.date_pointage >= CURDATE() - INTERVAL 6 DAY
+    GROUP BY p.IDEmploye, DATE(p.date_pointage), pr.heure_arrivee
+    HAVING heure_arrivee_reelle > heure_cours
+)
+SELECT 
+    CASE DAYOFWEEK(j.jour)
+        WHEN 1 THEN 'Dimanche'
+        WHEN 2 THEN 'Lundi'
+        WHEN 3 THEN 'Mardi'
+        WHEN 4 THEN 'Mercredi'
+        WHEN 5 THEN 'Jeudi'
+        WHEN 6 THEN 'Vendredi'
+        WHEN 7 THEN 'Samedi'
+    END AS jour_francais,
+    COUNT(r.IDEmploye) AS nb_retard
+FROM jours j
+LEFT JOIN retardataires r 
+       ON r.jour_pointage = j.jour
+GROUP BY j.jour
+ORDER BY 
+    CASE DAYOFWEEK(j.jour)
+        WHEN 2 THEN 1  -- Lundi
+        WHEN 3 THEN 2  -- Mardi
+        WHEN 4 THEN 3  -- Mercredi
+        WHEN 5 THEN 4  -- Jeudi
+        WHEN 6 THEN 5  -- Vendredi
+        WHEN 7 THEN 6  -- Samedi
+        WHEN 1 THEN 7  -- Dimanche
+    END;
 
-# """
+"""
 
-#             # --- Absents aujourd’hui ---
-#             sql4 = """
-#  SELECT 
-#     CASE DAYOFWEEK(j.jour)
-#         WHEN 1 THEN 'Dimanche'
-#         WHEN 2 THEN 'Lundi'
-#         WHEN 3 THEN 'Mardi'
-#         WHEN 4 THEN 'Mercredi'
-#         WHEN 5 THEN 'Jeudi'
-#         WHEN 6 THEN 'Vendredi'
-#         WHEN 7 THEN 'Samedi'
-#     END AS jour_francais,
-#     COUNT(prc.IDEmploye) AS nb_absents
-#  FROM (
-#     SELECT CURDATE() - INTERVAL n DAY AS jour
-#     FROM (
-#         SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION
-#         SELECT 4 UNION SELECT 5 UNION SELECT 6
-#     ) AS nums
-#   ) AS j
-# JOIN (
-#     SELECT pr.professeur_code AS IDEmploye, pr.jour AS jour_cours
-#     FROM Programme pr
-# ) AS prc
-#   ON prc.jour_cours = CASE DAYOFWEEK(j.jour)
-#                             WHEN 1 THEN 'Dimanche'
-#                             WHEN 2 THEN 'Lundi'
-#                             WHEN 3 THEN 'Mardi'
-#                             WHEN 4 THEN 'Mercredi'
-#                             WHEN 5 THEN 'Jeudi'
-#                             WHEN 6 THEN 'Vendredi'
-#                             WHEN 7 THEN 'Samedi'
-#                         END
-# LEFT JOIN pointages p 
-#        ON p.IDEmploye = prc.IDEmploye
-#       AND DATE(p.date_pointage) = j.jour
-# WHERE p.IDEmploye IS NULL
-# GROUP BY j.jour
-# ORDER BY 
-#     CASE DAYOFWEEK(j.jour)
-#         WHEN 2 THEN 1
-#         WHEN 3 THEN 2
-#         WHEN 4 THEN 3
-#         WHEN 5 THEN 4
-#         WHEN 6 THEN 5
-#         WHEN 7 THEN 6
-#         WHEN 1 THEN 7
-#     END;
-# """
+            # --- Absents aujourd’hui ---
+            sql4 = """
+ SELECT 
+    CASE DAYOFWEEK(j.jour)
+        WHEN 1 THEN 'Dimanche'
+        WHEN 2 THEN 'Lundi'
+        WHEN 3 THEN 'Mardi'
+        WHEN 4 THEN 'Mercredi'
+        WHEN 5 THEN 'Jeudi'
+        WHEN 6 THEN 'Vendredi'
+        WHEN 7 THEN 'Samedi'
+    END AS jour_francais,
+    COUNT(prc.IDEmploye) AS nb_absents
+ FROM (
+    SELECT CURDATE() - INTERVAL n DAY AS jour
+    FROM (
+        SELECT 0 AS n UNION SELECT 1 UNION SELECT 2 UNION SELECT 3 UNION
+        SELECT 4 UNION SELECT 5 UNION SELECT 6
+    ) AS nums
+  ) AS j
+JOIN (
+    SELECT pr.professeur_code AS IDEmploye, pr.jour AS jour_cours
+    FROM Programme pr
+) AS prc
+  ON prc.jour_cours = CASE DAYOFWEEK(j.jour)
+                            WHEN 1 THEN 'Dimanche'
+                            WHEN 2 THEN 'Lundi'
+                            WHEN 3 THEN 'Mardi'
+                            WHEN 4 THEN 'Mercredi'
+                            WHEN 5 THEN 'Jeudi'
+                            WHEN 6 THEN 'Vendredi'
+                            WHEN 7 THEN 'Samedi'
+                        END
+LEFT JOIN pointages p 
+       ON p.IDEmploye = prc.IDEmploye
+      AND DATE(p.date_pointage) = j.jour
+WHERE p.IDEmploye IS NULL
+GROUP BY j.jour
+ORDER BY 
+    CASE DAYOFWEEK(j.jour)
+        WHEN 2 THEN 1
+        WHEN 3 THEN 2
+        WHEN 4 THEN 3
+        WHEN 5 THEN 4
+        WHEN 6 THEN 5
+        WHEN 7 THEN 6
+        WHEN 1 THEN 7
+    END;
+"""
             
-#             cursor.execute(sql2)
-#             chartjs_Presents = cursor.fetchall()
+            cursor.execute(sql2)
+            chartjs_Presents = cursor.fetchall()
 
-#             cursor.execute(sql3)
-#             chartjs_retard = cursor.fetchall()
+            cursor.execute(sql3)
+            chartjs_retard = cursor.fetchall()
 
-#             cursor.execute(sql4)
-#             chartjs_absents = cursor.fetchall()
+            cursor.execute(sql4)
+            chartjs_absents = cursor.fetchall()
 
-#             return chartjs_Presents, chartjs_retard, chartjs_absents
-#     except Exception as e:
-#         print("Erreur lors de la lecture des données pour le graphique :", e)
-#         return [], [], []
+            return chartjs_Presents, chartjs_retard, chartjs_absents
+    except Exception as e:
+        print("Erreur lors de la lecture des données pour le graphique :", e)
+        return [], [], []
 
 # def read_pointage():
 #      try:

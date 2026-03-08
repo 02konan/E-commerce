@@ -147,7 +147,7 @@ def api_realestate_dashboard():
     try:
         data_card=Card_data(session['agences'])
         if data_card:
-            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite,propriete=data_card
+            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite,propriete,chart_revenue=data_card
             
 
             return jsonify(
@@ -179,7 +179,14 @@ def api_realestate_dashboard():
                          "price": p[4]
                      }
                      for p in propriete
-                 ]
+                 ],
+                    "chart_revenue": [
+                        {
+                            "lotissements": c[0],
+                            "revenue": c[1]
+                        }
+                        for c in chart_revenue
+                    ]
                 })
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
