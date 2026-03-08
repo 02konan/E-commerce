@@ -299,7 +299,6 @@ def Creat_ilot(lotissement, superficie, statut, description, decoupage=None, id=
         return False
 
 def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
-    print(f"DEBUG APPEL → ilot_id={ilot_id}, superficie={superficie}, id={id}, agence_id={agence_id}")
     
     try:
         superficie = Decimal(str(superficie))
@@ -313,7 +312,6 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
                     cursor.execute("SELECT COUNT(*) FROM lots WHERE id = %s", (id,))
                     existe = cursor.fetchone()[0]
 
-                print(f"DEBUG → existe={existe}")
 
                 # Récupérer le real_ilot_id
                 if existe:
@@ -331,7 +329,6 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
                         return f"Erreur: îlot '{ilot_id}' introuvable pour cette agence."
                     real_ilot_id = ilot_row[0]
 
-                print(f"DEBUG → real_ilot_id={real_ilot_id}")
 
                 # Récupérer la superficie de l'îlot
                 cursor.execute("SELECT superficie, nom_ilot FROM ilots WHERE id = %s", (real_ilot_id,))
@@ -339,7 +336,6 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
                 ilot_sup = Decimal(str(ilot_row[0])) if ilot_row and ilot_row[0] is not None else None
                 nom_ilot = ilot_row[1] if ilot_row else "LOT"
 
-                print(f"DEBUG → ilot_sup={ilot_sup}, nom_ilot={nom_ilot}")
 
                 # Calculer la somme des superficies des autres lots
                 if existe:
@@ -355,7 +351,6 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
 
                 sum_existing = Decimal(str(cursor.fetchone()[0] or 0))
                 new_total = sum_existing + superficie
-                print(f"DEBUG → sum_existing={sum_existing}, new_total={new_total}, ilot_sup={ilot_sup}")
 
                 # Validation superficie
                 if ilot_sup is not None and new_total > ilot_sup:
@@ -370,14 +365,12 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
                         "UPDATE lots SET superficie=%s, statut=%s, prix_total=%s WHERE id=%s",
                         (superficie, statut, prix, id),
                     )
-                    print(f"DEBUG → UPDATE effectué pour lot id={id}")
                 else:
                     cursor.execute(
                         "SELECT COUNT(*) FROM lots WHERE ilot_id = %s", (real_ilot_id,)
                     )
                     count = cursor.fetchone()[0] or 0
                     nom_lot = f"{nom_ilot}-L{str(count + 1).zfill(2)}"
-                    print(f"DEBUG → INSERT nouveau lot nom_lot={nom_lot}")
 
                     cursor.execute(
                         """
@@ -388,7 +381,6 @@ def Creat_lot(ilot_id, superficie, statut, agence_id, prix, id=None):
                     )
 
             conn.commit()
-            print(f"DEBUG → commit effectué avec succès")
             return True
 
     except pymysql.MySQLError as e:
