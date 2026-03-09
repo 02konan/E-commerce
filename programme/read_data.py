@@ -100,7 +100,6 @@ from programme.base_donnee import connexion
 #     except pymysql.MySQLError as e:
 #         print("Erreur lors de la lecture des données sql :", e)
 #         return (0, 0, 0,0, 0, 0, 0,0, [], [])
-
 def read_document(code_agence):
     try:
         with connexion() as conn:
@@ -115,7 +114,7 @@ def read_document(code_agence):
                     FROM documents_lotissement
                     JOIN lotissements 
                         ON lotissements.id = documents_lotissement.lotissement_id
-                    WHERE lotissements.agence_id =%s
+                    WHERE lotissements.agence_id = %s
                     
                     UNION ALL
                     
@@ -128,15 +127,13 @@ def read_document(code_agence):
                     FROM documents_lot
                     JOIN lots 
                         ON lots.id = documents_lot.lot_id
-                    WHERE lots.agence_id =%s;
-                    
+                    WHERE lots.agence_id = %s;
                 """
-                cursor.execute(sql, (code_agence,code_agence,))
+                cursor.execute(sql, (code_agence, code_agence,))
                 return cursor.fetchall()
     except Exception as e:
         print("Erreur :", e)
         return []
-
 def liste_lotis(code_agence):
     try:
         with connexion() as conn:

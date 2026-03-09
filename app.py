@@ -1,7 +1,7 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
 from programme.read_superadmin import Card_data
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
-from programme.Creat_data import Creat_document,Decoupage,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
+from programme.Creat_data import Creat_document,get_fichier_from_db,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
 from werkzeug.utils import secure_filename
 from flask_cors import CORS
@@ -10,6 +10,8 @@ import threading
 from functools import wraps
 import os
 import random
+import base64
+import io
 
 
 app = Flask(__name__, static_folder='static', template_folder='template')
@@ -91,14 +93,8 @@ def index():
 @app.route('/api/liste_rapports')
 def liste_rapports():
     try:
-        # Vérifier session
         if 'agences' not in session:
             return jsonify({"error": "Session expirée"}), 401
-
-        uploads_dir = os.path.join(os.path.dirname(__file__), 'uploads')
-
-        if not os.path.exists(uploads_dir):
-            return jsonify([])
 
         base_list = read_document(session['agences'])
         if not base_list:
@@ -108,31 +104,24 @@ def liste_rapports():
        
         for row in base_list:
             fichier_path = row['fichier_path'] if isinstance(row, dict) else row[3]
-            nom_projet   = row['nom_projet']    if isinstance(row, dict) else row[0]
-            numero       = row['numero']        if isinstance(row, dict) else row[1]
-            type_doc     = row['type_document'] if isinstance(row, dict) else row[2]
-            date_doc     = row['date_document'] if isinstance(row, dict) else row[4]
+            nom_projet   = row['nom_projet']   if isinstance(row, dict) else row[0]
+            numero       = row['numero']       if isinstance(row, dict) else row[1]
+            type_doc     = row['type_document']if isinstance(row, dict) else row[2]
+            date_doc     = row['date_document']if isinstance(row, dict) else row[4]
             
             if not fichier_path:
                 continue
 
-            chemin_complet = os.path.join(uploads_dir, os.path.basename(fichier_path))
-
-            if not os.path.exists(chemin_complet):
-                print(f"Fichier non trouvé : {chemin_complet}")
-                continue
-
+            # ✅ Plus de vérification locale — on affiche tout ce qui est en DB
             fichiers.append({
-                "nom": os.path.basename(fichier_path),
+                "nom": fichier_path,
                 "projet": nom_projet,
                 "numero": numero,
                 "type": type_doc,
                 "date": date_doc.strftime("%d-%m-%Y %H:%M") if date_doc else None
             })
 
-
         fichiers.sort(key=lambda x: x['date'] or '', reverse=True)
-
         return jsonify(fichiers)
 
     except Exception as e:
@@ -292,20 +281,23 @@ def upload_document_lot():
     
     if not file:
         flash("Aucun fichier envoyé.", "danger")
+        return redirect(url_for('Page_lots'))
     
     if document_type is None:
-        flash("Veiller remplie le champs Type document.", "danger")
-    else:
-     code_doc = document_type[:3].upper()+ '-' + str(random.randint(1000, 9999))
-     nom_fichier = code_doc + '_' + secure_filename(file.filename)
-        
-     os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-     filepath = os.path.join(UPLOAD_FOLDER, nom_fichier)
-     file.save(filepath)
+        flash("Veiller remplir le champs Type document.", "danger")
+        return redirect(url_for('Page_lots'))
 
-     Creat_document_lot(lot_id, nom_fichier, document_type, code_doc)
+    code_doc = document_type[:3].upper() + '-' + str(random.randint(1000, 9999))
+    nom_fichier = code_doc + '_' + secure_filename(file.filename)
 
-     flash("Document téléchargé avec succès.", "success")
+    # ✅ Stockage en Base64 dans la DB
+    file_bytes = file.read()
+    fichier_data = base64.b64encode(file_bytes).decode('utf-8')
+    fichier_mimetype = file.content_type
+
+    Creat_document_lot(lot_id, nom_fichier, document_type, code_doc, fichier_data, fichier_mimetype)
+
+    flash("Document téléchargé avec succès.", "success")
     return redirect(url_for('Page_lots'))
  
 @app.route('/ilots')
@@ -437,7 +429,6 @@ def enregistrement_lotissement():
 
 @app.route('/upload_document', methods=['POST'])
 def upload_document():
-
     file = request.files.get('fichier_document')
     lotissement_id = request.form.get('lotissement_id')
     document_type = request.form.get('nom_document')
@@ -448,11 +439,12 @@ def upload_document():
 
     nom_fichier = code_doc + '_' + secure_filename(file.filename)
 
-    os.makedirs(UPLOAD_FOLDER, exist_ok=True)
-    filepath = os.path.join(UPLOAD_FOLDER, nom_fichier)
-    file.save(filepath)
+    # ✅ Lit et encode le fichier en Base64
+    file_bytes = file.read()
+    fichier_data = base64.b64encode(file_bytes).decode('utf-8')
+    fichier_mimetype = file.content_type
 
-    Creat_document(lotissement_id, nom_fichier, document_type, code_doc)
+    Creat_document(lotissement_id, nom_fichier, document_type, code_doc, fichier_data, fichier_mimetype)
 
     flash("Document téléchargé avec succès.", "success")
     return redirect(url_for('Page_Lotissement'))
@@ -569,18 +561,31 @@ def intf_rapports():
 
 @app.route('/telechargement/<nom>')
 def telecharger_rapport(nom):
-    chemin = os.path.join('uploads', nom)
-    if os.path.exists(chemin):
-      return send_file(chemin, as_attachment=True)
-    return "Fichier non trouvé", 404
+    doc = get_fichier_from_db(nom)
+    if not doc:
+        return "Fichier non trouvé", 404
+
+    file_bytes = base64.b64decode(doc['fichier_data'])
+    return send_file(
+        io.BytesIO(file_bytes),
+        mimetype=doc['fichier_mimetype'],
+        as_attachment=True,
+        download_name=nom
+    )
+
 
 @app.route('/impression/<nom>')
 def imprimer_rapport(nom):
-    chemin = os.path.join('uploads', nom)
-    if os.path.exists(chemin):
-        return send_file(chemin)
-    return "Fichier non trouvé", 404
+    doc = get_fichier_from_db(nom)
+    if not doc:
+        return "Fichier non trouvé", 404
 
+    file_bytes = base64.b64decode(doc['fichier_data'])
+    return send_file(
+        io.BytesIO(file_bytes),
+        mimetype=doc['fichier_mimetype'],
+        as_attachment=False
+    )
 @app.route('/suppression/<nom>', methods=['DELETE'])
 def supprimer_rapport(nom):
     chemin = os.path.join('uploads', nom)

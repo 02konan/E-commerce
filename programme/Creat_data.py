@@ -2,6 +2,24 @@ from programme.base_donnee import connexion
 import pymysql
 from decimal import Decimal,InvalidOperation
 
+
+def get_fichier_from_db(nom):
+    try:
+        with connexion() as conn:
+            with conn.cursor(pymysql.cursors.DictCursor) as cursor:
+                sql = """
+                    SELECT fichier_data, fichier_mimetype, fichier_path 
+                    FROM documents_lotissement WHERE fichier_path = %s
+                    UNION ALL
+                    SELECT fichier_data, fichier_mimetype, fichier_path 
+                    FROM documents_lot WHERE fichier_path = %s
+                """
+                cursor.execute(sql, (nom, nom))
+                return cursor.fetchone()
+    except Exception as e:
+        print("Erreur get_fichier_from_db :", e)
+        return None
+
 def Convertiseur(valeur):
     metre_carre=0
     metre_carre=Decimal(valeur)*10000
@@ -527,28 +545,30 @@ def cret_User(nom, email, role, agence, password, id=None):
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
 
-def Creat_document_lot(lot_id,nom_fichier, type_doc, code_doc):
+def Creat_document_lot(lot_id, nom_fichier, type_doc, code_doc, fichier_data, fichier_mimetype):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
                 sql = """
-                INSERT INTO documents_lot (lot_id, fichier_path, type_document,numero)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO documents_lot 
+                (lot_id, type_document, numero, fichier_path, fichier_data, fichier_mimetype)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """
-                curseur.execute(sql, (lot_id,nom_fichier, type_doc, code_doc))
+                curseur.execute(sql, (lot_id, type_doc, code_doc, nom_fichier, fichier_data, fichier_mimetype))
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
 
-def Creat_document(lotissement_id,nom_fichier, type_doc, code_doc):
+def Creat_document(lotissement_id, nom_fichier, type_doc, code_doc, fichier_data, fichier_mimetype):
     try:
         with connexion() as conn:
             with conn.cursor() as curseur:
                 sql = """
-                INSERT INTO documents_lotissement (lotissement_id,fichier_path, type_document, numero)
-                VALUES (%s, %s, %s, %s)
+                INSERT INTO documents_lotissement 
+                (lotissement_id, fichier_path, type_document, numero, fichier_data, fichier_mimetype)
+                VALUES (%s, %s, %s, %s, %s, %s)
                 """
-                curseur.execute(sql, (lotissement_id,nom_fichier, type_doc, code_doc))
+                curseur.execute(sql, (lotissement_id, nom_fichier, type_doc, code_doc, fichier_data, fichier_mimetype))
             conn.commit()
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
