@@ -14,7 +14,7 @@ async function loadDashboardData() {
         // Tableau des propriétés
         updatePropertiesTable(result.properties);
         // Graphiques (revenus)
-        updateRevenueChart(result.monthly_labels, result.monthly_values);
+        updateRevenueChart(result.chart_revenue.map(c => c.lotissements), result.chart_revenue.map(c => c.revenue));
 
     } catch (error) {
         console.error('Erreur:', error);

@@ -1,26 +1,26 @@
 import pymysql
 from programme.base_donnee import connexion
 
-def Card_data():
+def Card_data(agence_id):
     data_base = connexion()
     try:
         with data_base.cursor() as cursor:
 
-            Localité_sql = """SELECT COUNT(Distinct id) AS total_localite FROM localites;"""
+            Localité_sql = """SELECT COUNT(Distinct id) AS total_localite FROM localites WHERE agence_id=%s"""
            
-            ilot_sql = """SELECT COUNT(Distinct id) AS total_ilots FROM ilots;"""
+            ilot_sql = """SELECT COUNT(Distinct id) AS total_ilots FROM ilots WHERE agence_id=%s;"""
             
-            lot_sql = """ SELECT COUNT(Distinct id) AS total_lots FROM lots;"""
+            lot_sql = """ SELECT COUNT(Distinct id) AS total_lots FROM lots WHERE agence_id=%s;"""
             
-            Client_sql =""" SELECT COUNT(Distinct id) AS total_clients FROM clients;"""
+            Client_sql =""" SELECT COUNT(Distinct id) AS total_clients FROM clients WHERE agence_id=%s;"""
 
-            lotissment_sql = """ SELECT COUNT(Distinct id) AS total_lotissements FROM lotissements;"""
+            lotissment_sql = """ SELECT COUNT(Distinct id) AS total_lotissements FROM lotissements WHERE agence_id=%s;"""
 
-            ventes_sql =""" SELECT COUNT(Distinct id) AS total_ventes FROM ventes;"""
+            ventes_sql =""" SELECT COUNT(Distinct id) AS total_ventes FROM ventes WHERE agence_id=%s;"""
 
-            Prevision_sql ="""SELECT SUM(prix_total) AS Previsions FROM lots;"""
+            Prevision_sql ="""SELECT SUM(prix_total) AS Previsions FROM lots WHERE agence_id=%s;"""
             
-            revenue_sql = """SELECT SUM(prix_vente) AS Revenu FROM ventes;"""
+            revenue_sql = """SELECT SUM(prix_vente) AS Revenu FROM ventes WHERE agence_id=%s;"""
             
             activite_sql="""
             SELECT
@@ -36,6 +36,7 @@ def Card_data():
             JOIN lots ON ventes.lot_id = lots.id
             JOIN agences ON ventes.agence_id = agences.id
             JOIN ilots ON lots.ilot_id=ilots.id
+            where ventes.agence_id=%s
             ORDER BY ventes.id DESC
             """
             
@@ -43,40 +44,56 @@ def Card_data():
                  SELECT nom_ilot,numero_lot,lots.superficie,lots.statut,lots.prix_total,lots.id
                    FROM `lots`
                    JOIN ilots ON lots.ilot_id=ilots.id
+                     JOIN agences ON lots.agence_id=agences.id
+                     WHERE lots.agence_id=%s
                    ORDER BY lots.id DESC
                    Limit 10
                """
+            chart_revenue_sql="""
+            SELECT 
+            l.nom_projet AS lotissements,
+            SUM(v.prix_vente) AS revenu
+            FROM ventes v
+            JOIN lots lo ON v.lot_id = lo.id
+            JOIN ilots i ON lo.ilot_id = i.id
+            JOIN lotissements l ON i.lotissement_id = l.id
+            WHERE v.agence_id = %s
+            GROUP BY l.id, l.nom_projet
+            ORDER BY l.nom_projet;
+            """
            
             # --- Exécution ---
-            cursor.execute(Localité_sql)
+            cursor.execute(Localité_sql, (agence_id,))
             total_localité = cursor.fetchone()[0]
 
-            cursor.execute(ilot_sql)
+            cursor.execute(ilot_sql, (agence_id,))
             total_ilots = cursor.fetchone()[0]
 
-            cursor.execute(lot_sql)
+            cursor.execute(lot_sql, (agence_id,))
             total_lot = cursor.fetchone()[0]
 
-            cursor.execute(Client_sql)
+            cursor.execute(Client_sql, (agence_id,))
             total_clients = cursor.fetchone()[0]
 
-            cursor.execute(lotissment_sql)
+            cursor.execute(lotissment_sql, (agence_id,))
             total_lotissement = cursor.fetchall()
 
-            cursor.execute(ventes_sql)
+            cursor.execute(ventes_sql, (agence_id,))
             total_ventes = cursor.fetchone()[0]
 
-            cursor.execute(Prevision_sql)
+            cursor.execute(Prevision_sql, (agence_id,))
             total_Prevision = cursor.fetchone()[0]
 
-            cursor.execute(revenue_sql)
+            cursor.execute(revenue_sql, (agence_id,))
             total_revenue = cursor.fetchone()[0]
-            
-            cursor.execute(activite_sql)
+
+            cursor.execute(activite_sql, (agence_id,))
             derniere_activite = cursor.fetchall()
 
-            cursor.execute(propriete_sql)
+            cursor.execute(propriete_sql, (agence_id,))
             propriete = cursor.fetchall()
+            cursor.execute(chart_revenue_sql, (agence_id,))
+            chart_revenue = cursor.fetchall()
 
             return (
                 total_localité,
@@ -88,150 +105,151 @@ def Card_data():
                 total_Prevision,
                 total_revenue,
                 derniere_activite,
-                propriete
+                propriete,
+                chart_revenue
             )
 
     except Exception as e:
         print("Erreur lors de la lecture des données du tableau de bord (Admin) :", e)
-        return (0, 0, 0,0, 0, 0, 0,0, [], [])
+        return (0, 0, 0,0, 0, 0, 0,0, [], [], [])
     except pymysql.MySQLError as e:
         print("Erreur lors de la lecture des données sql :", e)
-        return (0, 0, 0,0, 0, 0, 0,0, [], [])
+        return (0, 0, 0,0, 0, 0, 0,0, [], [], [])
 
-def read_admin_presence():
-    try:
-        with connexion() as conn:
-            with conn.cursor() as cursor:
-                sql="""SELECT
-    pr.professeur_code,
-    pr.professeur_nom,
-    arrivee,
-    depart,
-    p.jour_pointage,
-    DATE(p.date_pointage) AS date_pointage,
-    Duree_initial,
-    pp.Status,
-    pr.heure_arrivee,
-    TIMEDIFF(depart,arrivee) AS temps_presence
-    FROM pointage_programe pp
-    JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
-    JOIN pointages p ON pp.IDPointage = p.id
-    GROUP BY pr.professeur_code, pr.professeur_nom, DATE(p.date_pointage)
-    ORDER BY p.date_pointage DESC, temps_presence;
-                      """
-                cursor.execute(sql)
-                return cursor.fetchall()
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return []
-    except Exception as e:
-        print("Erreur générale :", e)
-        return []
+# def read_admin_presence():
+#     try:
+#         with connexion() as conn:
+#             with conn.cursor() as cursor:
+#                 sql="""SELECT
+#     pr.professeur_code,
+#     pr.professeur_nom,
+#     arrivee,
+#     depart,
+#     p.jour_pointage,
+#     DATE(p.date_pointage) AS date_pointage,
+#     Duree_initial,
+#     pp.Status,
+#     pr.heure_arrivee,
+#     TIMEDIFF(depart,arrivee) AS temps_presence
+#     FROM pointage_programe pp
+#     JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
+#     JOIN pointages p ON pp.IDPointage = p.id
+#     GROUP BY pr.professeur_code, pr.professeur_nom, DATE(p.date_pointage)
+#     ORDER BY p.date_pointage DESC, temps_presence;
+#                       """
+#                 cursor.execute(sql)
+#                 return cursor.fetchall()
+#     except pymysql.MySQLError as e:
+#         print("Erreur MySQL :", e)
+#         return []
+#     except Exception as e:
+#         print("Erreur générale :", e)
+#         return []
 
-def pointage_admin_invalid():
-    try:
-        with connexion() as conn:
-            with conn.cursor() as cursor:
-                sql = """SELECT 
-    p.professeur_code,
-    p.professeur_nom,
-    DATE(ptg.date_pointage),
-    po.idPointeuse,
-    TIME(ptg.date_pointage) AS heure_pointage,
-    p.heure_arrivee,
-    p.heure_depart,
-    p.duree_cours,
-    ptg.jour_pointage
-    FROM Programme p
-    INNER JOIN pointages ptg ON p.professeur_code = ptg.IDEmploye
-    AND DATE(ptg.date_pointage) =CURDATE() AND ptg.jour_pointage=p.jour
-    INNER JOIN pointeuse po ON po.idPointeuse = ptg.idPointeuse
-    INNER JOIN section s ON s.idPointeuse = po.idPointeuse
-    GROUP BY 
-    p.professeur_code,
-    p.professeur_nom
-    HAVING COUNT(DISTINCT ptg.id)=1
-    ORDER BY p.professeur_code
-                """
-                cursor.execute(sql)
-                return cursor.fetchall()
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return []
+# def pointage_admin_invalid():
+#     try:
+#         with connexion() as conn:
+#             with conn.cursor() as cursor:
+#                 sql = """SELECT 
+#     p.professeur_code,
+#     p.professeur_nom,
+#     DATE(ptg.date_pointage),
+#     po.idPointeuse,
+#     TIME(ptg.date_pointage) AS heure_pointage,
+#     p.heure_arrivee,
+#     p.heure_depart,
+#     p.duree_cours,
+#     ptg.jour_pointage
+#     FROM Programme p
+#     INNER JOIN pointages ptg ON p.professeur_code = ptg.IDEmploye
+#     AND DATE(ptg.date_pointage) =CURDATE() AND ptg.jour_pointage=p.jour
+#     INNER JOIN pointeuse po ON po.idPointeuse = ptg.idPointeuse
+#     INNER JOIN section s ON s.idPointeuse = po.idPointeuse
+#     GROUP BY 
+#     p.professeur_code,
+#     p.professeur_nom
+#     HAVING COUNT(DISTINCT ptg.id)=1
+#     ORDER BY p.professeur_code
+#                 """
+#                 cursor.execute(sql)
+#                 return cursor.fetchall()
+#     except pymysql.MySQLError as e:
+#         print("Erreur MySQL :", e)
+#         return []
 
-def generer_presence_idemployee(date_debut, date_fin,idemployee):
-    try:
-        with connexion() as conn:
-            with conn.cursor() as cursor:
-                sql = """
-                SELECT 
-    pr.professeur_nom,jour_pointage,
-    DATE(p.date_pointage) AS date_pointage,
-    s.NomSection as Section,
-    SEC_TO_TIME(SUM(TIME_TO_SEC(pr.duree_cours))) AS total_heures_cours,
-    SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale))) AS total_heures_effectuer,
-    SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale)) - SUM(TIME_TO_SEC(pr.duree_cours))) AS ecart,
-    CASE
-        WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) = SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Complet'
-        WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) < SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Manque du temps'
-        WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) > SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Excédent'
-        ELSE 'Non défini'
-    END AS observation
-    FROM pointage_programe pp
-    JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
-    JOIN pointages p ON p.id = pp.IDPointage
-    JOIN pointeuse pt on pt.idPointeuse=p.IDPointeuse
-    JOIN section s on s.idPointeuse=pt.idPointeuse
-    WHERE DATE(p.date_pointage) BETWEEN %s AND %s AND p.IDEmploye=%s
-    GROUP BY pr.professeur_nom, jour_pointage, p.date_pointage
-    ORDER BY p.date_pointage;
-                """
-                cursor.execute(sql, (date_debut, date_fin, idemployee))
-                return cursor.fetchall()
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return []
-    except Exception as e:
-        print("Erreur générale :", e)
-        return []
+# def generer_presence_idemployee(date_debut, date_fin,idemployee):
+#     try:
+#         with connexion() as conn:
+#             with conn.cursor() as cursor:
+#                 sql = """
+#                 SELECT 
+#     pr.professeur_nom,jour_pointage,
+#     DATE(p.date_pointage) AS date_pointage,
+#     s.NomSection as Section,
+#     SEC_TO_TIME(SUM(TIME_TO_SEC(pr.duree_cours))) AS total_heures_cours,
+#     SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale))) AS total_heures_effectuer,
+#     SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale)) - SUM(TIME_TO_SEC(pr.duree_cours))) AS ecart,
+#     CASE
+#         WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) = SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Complet'
+#         WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) < SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Manque du temps'
+#         WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) > SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Excédent'
+#         ELSE 'Non défini'
+#     END AS observation
+#     FROM pointage_programe pp
+#     JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
+#     JOIN pointages p ON p.id = pp.IDPointage
+#     JOIN pointeuse pt on pt.idPointeuse=p.IDPointeuse
+#     JOIN section s on s.idPointeuse=pt.idPointeuse
+#     WHERE DATE(p.date_pointage) BETWEEN %s AND %s AND p.IDEmploye=%s
+#     GROUP BY pr.professeur_nom, jour_pointage, p.date_pointage
+#     ORDER BY p.date_pointage;
+#                 """
+#                 cursor.execute(sql, (date_debut, date_fin, idemployee))
+#                 return cursor.fetchall()
+#     except pymysql.MySQLError as e:
+#         print("Erreur MySQL :", e)
+#         return []
+#     except Exception as e:
+#         print("Erreur générale :", e)
+#         return []
 
-def generer_presence_idsection(date_debut, date_fin,idsection):
-    try:
-        with connexion() as conn:
-            with conn.cursor() as cursor:
-                sql = """
-                SELECT
-    pr.professeur_nom,jour_pointage,
-    DATE(p.date_pointage) AS date_pointage, 
-    s.NomSection as Section,
-    SEC_TO_TIME(SUM(TIME_TO_SEC(pr.duree_cours))) AS total_heures_cours,
-    SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale))) AS total_heures_effectuer,
-    SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale)) - SUM(TIME_TO_SEC(pr.duree_cours))) AS ecart,
-    CASE
-        WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) = SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Complet'
-        WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) < SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Manque du temps'
-        WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) > SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Excédent'
-        ELSE 'Non défini'
-    END AS observation
-    FROM pointage_programe pp
-    JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
-    JOIN pointages p ON p.id = pp.IDPointage
-    JOIN pointeuse pt on pt.idPointeuse=p.IDPointeuse
-    JOIN section s on s.idPointeuse=pt.idPointeuse
-    WHERE DATE(p.date_pointage) BETWEEN %s AND %s AND s.idSection=%s
-    GROUP BY pr.professeur_nom, jour_pointage, p.date_pointage
-    ORDER BY p.date_pointage;
-                """
-                cursor.execute(sql, (date_debut, date_fin, idsection))
-                return cursor.fetchall()
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return []
-    except Exception as e:
-        print("Erreur générale :", e)
-        return []
+# def generer_presence_idsection(date_debut, date_fin,idsection):
+#     try:
+#         with connexion() as conn:
+#             with conn.cursor() as cursor:
+#                 sql = """
+#                 SELECT
+#     pr.professeur_nom,jour_pointage,
+#     DATE(p.date_pointage) AS date_pointage, 
+#     s.NomSection as Section,
+#     SEC_TO_TIME(SUM(TIME_TO_SEC(pr.duree_cours))) AS total_heures_cours,
+#     SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale))) AS total_heures_effectuer,
+#     SEC_TO_TIME(SUM(TIME_TO_SEC(pp.Duree_finale)) - SUM(TIME_TO_SEC(pr.duree_cours))) AS ecart,
+#     CASE
+#         WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) = SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Complet'
+#         WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) < SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Manque du temps'
+#         WHEN SUM(TIME_TO_SEC(pp.Duree_finale)) > SUM(TIME_TO_SEC(pr.duree_cours)) THEN 'Excédent'
+#         ELSE 'Non défini'
+#     END AS observation
+#     FROM pointage_programe pp
+#     JOIN Programme pr ON pr.IDProgramme = pp.IDProgramme
+#     JOIN pointages p ON p.id = pp.IDPointage
+#     JOIN pointeuse pt on pt.idPointeuse=p.IDPointeuse
+#     JOIN section s on s.idPointeuse=pt.idPointeuse
+#     WHERE DATE(p.date_pointage) BETWEEN %s AND %s AND s.idSection=%s
+#     GROUP BY pr.professeur_nom, jour_pointage, p.date_pointage
+#     ORDER BY p.date_pointage;
+#                 """
+#                 cursor.execute(sql, (date_debut, date_fin, idsection))
+#                 return cursor.fetchall()
+#     except pymysql.MySQLError as e:
+#         print("Erreur MySQL :", e)
+#         return []
+#     except Exception as e:
+#         print("Erreur générale :", e)
+#         return []
 
-def data_chatjs():
+# def data_chatjs():
     try:
         data_base = connexion()
         with data_base.cursor() as cursor:
@@ -401,48 +419,48 @@ ORDER BY
         print("Erreur lors de la lecture des données pour le graphique :", e)
         return [], [], []
 
-def read_pointage():
-     try:
-         with connexion() as conn:
-             with conn.cursor() as cusor:
-                 sql= """
-             SELECT DISTINCT e.Nom, p.date_pointage, p.Status,s.NomSection
-             FROM pointages p
-             JOIN empreintes e ON p.IDEmploye = e.IDEmploye
-             JOIN pointeuse pt ON pt.idPointeuse = p.idPointeuse
-             JOIN section s ON s.idPointeuse = pt.idPointeuse
-             ORDER BY p.date_pointage DESC"""
-                 cusor.execute(sql)
-                 return cusor.fetchall()
-     except pymysql.MySQLError as e:
-         print("Erreur Mysql:",e)
-         return []
-     except Exception as e:
-         print("Erreur Generele:",e)
-         return []
+# def read_pointage():
+#      try:
+#          with connexion() as conn:
+#              with conn.cursor() as cusor:
+#                  sql= """
+#              SELECT DISTINCT e.Nom, p.date_pointage, p.Status,s.NomSection
+#              FROM pointages p
+#              JOIN empreintes e ON p.IDEmploye = e.IDEmploye
+#              JOIN pointeuse pt ON pt.idPointeuse = p.idPointeuse
+#              JOIN section s ON s.idPointeuse = pt.idPointeuse
+#              ORDER BY p.date_pointage DESC"""
+#                  cusor.execute(sql)
+#                  return cusor.fetchall()
+#      except pymysql.MySQLError as e:
+#          print("Erreur Mysql:",e)
+#          return []
+#      except Exception as e:
+#          print("Erreur Generele:",e)
+#          return []
 
-def historique_data():
-    try:
-        with connexion() as conn:
-            with conn.cursor() as cursor:
-                sql="""
-             SELECT DISTINCT e.Nom, date(p.date_pointage) as date_pointage,time(p.date_pointage) as heure_pointage, p.Status,s.NomSection
-             FROM pointages p
-             JOIN empreintes e ON p.IDEmploye = e.IDEmploye
-             JOIN pointeuse pt ON pt.idPointeuse = p.idPointeuse
-             JOIN section s ON s.idPointeuse = pt.idPointeuse
-             ORDER BY p.date_pointage DESC
-            """
-                cursor.execute(sql)
-                return cursor.fetchall()
-    except pymysql.MySQLError as e:
-        print("Erreur MySQL :", e)
-        return []
-    except Exception as e:
-        print("Erreur générale :", e)
-        return []
+# def historique_data():
+#     try:
+#         with connexion() as conn:
+#             with conn.cursor() as cursor:
+#                 sql="""
+#              SELECT DISTINCT e.Nom, date(p.date_pointage) as date_pointage,time(p.date_pointage) as heure_pointage, p.Status,s.NomSection
+#              FROM pointages p
+#              JOIN empreintes e ON p.IDEmploye = e.IDEmploye
+#              JOIN pointeuse pt ON pt.idPointeuse = p.idPointeuse
+#              JOIN section s ON s.idPointeuse = pt.idPointeuse
+#              ORDER BY p.date_pointage DESC
+#             """
+#                 cursor.execute(sql)
+#                 return cursor.fetchall()
+#     except pymysql.MySQLError as e:
+#         print("Erreur MySQL :", e)
+#         return []
+#     except Exception as e:
+#         print("Erreur générale :", e)
+#         return []
                 
-def read_raports():
+# def read_raports(agence_id):
     try:
         with connexion() as conn:
             with conn.cursor() as cursor:
@@ -450,6 +468,8 @@ def read_raports():
                 SELECT r.fichier, u.nom
                 FROM rapports r
                 JOIN utilisateurs u ON r.id_utilisateur = u.id
+                WHERE r.agence_id = %s
+                ORDER BY r.date_upload DESC
                 """
                 cursor.execute(sql)
                 return cursor.fetchall()

@@ -1,5 +1,5 @@
 from flask import Flask, render_template, request,send_file, redirect, url_for, jsonify, send_from_directory, Response, session, flash
-from programme.read_superadmin import Card_data,read_admin_presence,pointage_admin_invalid
+from programme.read_superadmin import Card_data
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
 from programme.Creat_data import Creat_document,Decoupage,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
@@ -145,9 +145,9 @@ def liste_rapports():
 def api_realestate_dashboard():
    
     try:
-        data_card=Card_data()
+        data_card=Card_data(session['agences'])
         if data_card:
-            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite,propriete=data_card
+            total_localité,total_ilots,total_lot,total_clients,total_lotissement,total_ventes,total_Prevision,total_revenue,derniere_activite,propriete,chart_revenue=data_card
             
 
             return jsonify(
@@ -179,7 +179,14 @@ def api_realestate_dashboard():
                          "price": p[4]
                      }
                      for p in propriete
-                 ]
+                 ],
+                    "chart_revenue": [
+                        {
+                            "lotissements": c[0],
+                            "revenue": c[1]
+                        }
+                        for c in chart_revenue
+                    ]
                 })
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
@@ -244,7 +251,7 @@ def Page_lots():
             "superficie": lot[2] if len(lot) > 2 else "",
             "statut": lot[3] if len(lot) > 3 else "",
             "prix": lot[4] if len(lot) > 4 else "",
-            "id": lot[5] if len(lot) > 5 else ""
+            "id": lot[5] if len(lot) > 5 else "",
         })
 
     
@@ -352,7 +359,7 @@ def enregistrement_ilots():
         if result is not True:
          flash(str(result), "danger")
         else:
-         flash('ilot ajouter avec succes', "success")
+         flash(str(result), "success")
    return redirect(url_for('Page_ilots')) 
 
 @app.route('/Lotissement')
@@ -372,8 +379,9 @@ def Page_Lotissement():
                 "projet": index[2] if len(index) > 2 else "",
                 "superficie": index[3] if len(index) > 3 else "",
                 "nombre_lots": index[4] if len(index) > 4 else "",
-                "status": index[5] if len(index) > 5 else "",
-                "date_lotis": index[6].strftime("%d-%m-%Y") if len(index) > 6 else "",
+                "nombre_ilots": index[5] if len(index) > 5 else "",
+                "status": index[6] if len(index) > 6 else "",
+                "date_lotis": index[7].strftime("%d-%m-%Y") if len(index) > 7 else "",
             }
             table_lotis.append(information_lotis)
         
@@ -398,10 +406,29 @@ def enregistrement_lotissement():
         Localite=request.form['localite'] or None
         Nom_Projet=request.form['nom_pojet']
         Superficie=request.form['Superficie']
-        Nombre_Lots=request.form['nombre'] or 0
+        if Superficie:
+            try:
+                Superficie =Superficie.replace(',', '.')
+            except ValueError:
+                flash("Superficie doit être un nombre valide.", "danger")
+                return redirect(url_for('Page_Lotissement'))
+        Nombre_iLots=request.form['nombre_ilots'] or 0
+        Nombre_Lots=request.form['nombre_lots'] or 0
+        if Nombre_iLots:
+            try:
+                Nombre_iLots = int(Nombre_iLots)
+            except ValueError:
+                flash("Nombre d'ilots doit être un entier valide.", "danger")
+                return redirect(url_for('Page_Lotissement'))
+        if Nombre_Lots:
+            try:
+                Nombre_Lots = int(Nombre_Lots)
+            except ValueError:
+                flash("Nombre de lots doit être un entier valide.", "danger")
+                return redirect(url_for('Page_Lotissement'))
         Status=request.form['status']
         Date=request.form['Date']
-        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_Lots,Status,Date,id,agences)
+        Creat_Lotissement(Localite,Nom_Projet,Superficie,Nombre_iLots,Nombre_Lots,Status,Date,id,agences)
     if id:
         flash(f'Lotissement {Nom_Projet} a bien été modifié',"primary")
     else:
@@ -471,7 +498,7 @@ def enregistrement():
     valeurrandom=random.randint(1000, 9999)
     code_client=f"Cli-{agences}-{valeurrandom}"
     
-    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse, email,carte_cni, date)
+    Creat_Client(code_client, agences, Nom, Prenom, telephone, adresse,email,carte_cni,date)
     flash("Client enregistré avec succès !", "success")
     return redirect(url_for('page_Client'))
 
@@ -523,6 +550,7 @@ def page_Ventes():
 @login_required
 def enregistrement_ventes():
     if request.method=="POST":
+       vent_id=request.form['vente_id'] or None
        lot_id=request.form['lot_id']
        client_id=request.form['client_id']
        prix_vente = request.form['montant']
@@ -530,7 +558,7 @@ def enregistrement_ventes():
        agence_id=session['agences']
        valeurrandom=random.randint(1000, 9999)
        code_vente=f"VEN-{agence_id}-{valeurrandom}"
-    Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente)
+    Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente,vent_id)
     return redirect(url_for("page_Ventes"))
 
 # Administration
@@ -568,7 +596,7 @@ def intf_Parametres():
 
 @app.route('/utilisateurs')
 @login_required
-def Page_utilistaeur():
+def Page_utilisateur():
     data=read_idrole()
     liste_users=liste_utilisateur(session['agences'])
     table = []
@@ -602,7 +630,7 @@ def ajouter_utilisateur():
         AgrenceUtilisateur = int(session['agences'])
         passUtilisateur = request.form['pass']
         cret_User(NomUtilisateur, EmailUtilisateur, RoleUtilisateur, AgrenceUtilisateur,passUtilisateur)
-    return redirect(url_for('lister_utilisateurs'))
+    return redirect(url_for('Page_utilisateur'))
 
 
 @app.route('/logout')

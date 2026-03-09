@@ -18,9 +18,6 @@ document.addEventListener("DOMContentLoaded", () => {
         <a href="/impression/${encodeURIComponent(data.nom)}" target="_blank" class="btn btn-sm btn-outline-secondary me-1">
           <i class="fas fa-print"></i>
         </a>
-        <button onclick="supprimerRapport('${data.nom}', this)" class="btn btn-sm btn-outline-danger">
-          <i class="fas fa-trash"></i>
-        </button>
       </td>
     `;
     document.getElementById("table-rapports").prepend(ligne);
