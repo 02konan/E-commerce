@@ -16,7 +16,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 app = Flask(__name__, static_folder='static', template_folder='template')
-app.secret_key =os.getenv("APP_SECRETKEY")
+app.secret_key ="&é1234azerty"
 app.permanent_session_lifetime = timedelta(minutes=10)
 UPLOAD_FOLDER = "uploads"
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
