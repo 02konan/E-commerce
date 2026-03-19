@@ -8,7 +8,7 @@ def Authentification(utiliteur,mot_pass):
                 sql = """
                 SELECT utilisateurs.id_utilisateur as identifiants, utilisateurs.nom as nom_utilisateur, 
                 role.nom as nom_roles, utilisateurs.mpd as motdepass,
-                role.id_role as role_id, agences.id as code_agences
+                role.id_role as role_id, agences.id as code_agences,agences.nom as nom_agence
                 FROM utilisateurs
                 JOIN role ON utilisateurs.role = role.id_role
                 JOIN agences ON utilisateurs.agence_id=agences.id
@@ -23,7 +23,8 @@ def Authentification(utiliteur,mot_pass):
                         'nom_roles': result[2],
                         'mot_de_passe': result[3],
                         'role_id': result[4],
-                        'code_agences': result[5]
+                        'code_agences': result[5],
+                        'nom_agence':result[6]
                     }
                 return None
     except pymysql.MySQLError as e:

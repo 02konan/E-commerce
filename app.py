@@ -3,7 +3,7 @@ from programme.read_superadmin import Card_data
 from programme.read_data import liste_client,liste_ventes,read_document,liste_lots,read_client,read_idlot,read_idlotis,liste_ilots,read_idrole,liste_utilisateur,liste_localite,read_idlocalite,liste_lotis
 from programme.Creat_data import Creat_document,get_fichier_from_db,Creat_document_lot,Creat_locale,Creat_Client,cret_User,Creat_Lotissement,Creat_ilot,Creat_Vente,Creat_lot
 from programme.auth import Authentification
-from werkzeug.utils import secure_filename
+from werkzeug.utils import secure_filename 
 from flask_cors import CORS
 from datetime import datetime,timedelta
 import threading
@@ -73,6 +73,7 @@ def login():
             session['identifiant'] = utilisateur['identifiants']
             session['role'] = utilisateur['nom_roles']
             session['agences'] = utilisateur['code_agences']
+            session['agences_nom'] = utilisateur['nom_agence']
 
             if utilisateur['nom_roles'].lower() == 'superadmin':
                 return redirect(url_for('index'))
@@ -228,8 +229,11 @@ def enregistrement_localite():
 def Page_lots():
     ilots_data = liste_ilots(session['agences'])
     lots_data = liste_lots(session['agences'])
+    idlot=read_idlot(session['agences'])
+    idclient=read_client(session['agences'])
     lots_table = []
     ilots_table = []
+    table_idclient = []
     
 
     for lot in lots_data:
@@ -243,9 +247,18 @@ def Page_lots():
             "prix": lot[4] if len(lot) > 4 else "",
             "id": lot[5] if len(lot) > 5 else "",
         })
-
+       
     
-    # Get all ilots for dropdown selection
+     
+    for d in idclient:
+        information = {
+                "id": d[0],
+                "nom": d[1],
+                "Prenom": d[2]
+            }
+        table_idclient.append(information)  
+    
+    
     for ilot in ilots_data:
         if not ilot:
             continue
@@ -255,7 +268,7 @@ def Page_lots():
         })
 
 
-    return render_template('lots.html', active_page='lots',lots=lots_table, ilots=ilots_table)
+    return render_template('lots.html', active_page='lots',lots=lots_table, ilots=ilots_table,clients=table_idclient)
 
 @app.route('/lots', methods=['POST'])
 @login_required
@@ -551,7 +564,13 @@ def enregistrement_ventes():
        agence_id=session['agences']
        valeurrandom=random.randint(1000, 9999)
        code_vente=f"VEN-{agence_id}-{valeurrandom}"
-    Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente,vent_id)
+    result=Creat_Vente(lot_id, client_id, prix_vente,date_vente,agence_id,code_vente,vent_id)
+    if result is not True:
+        flash("Erreur serveur detecter","danger")
+    elif vent_id is not None:
+        flash(str(result),"Primairy")
+    else:
+        flash(str(result),"Success")        
     return redirect(url_for("page_Ventes"))
 
 # Administration

@@ -130,8 +130,6 @@ def _creer_ilots(cursor, lotissement_id: int, nom_projet: str, nombre: int, agen
         for i in range(1, nombre + 1)
     ]
 
-    # DEBUG — à retirer une fois le problème résolu
-    print(f"[DEBUG] Données à insérer : {ilots}")
 
     try:
         cursor.executemany("""
@@ -140,14 +138,14 @@ def _creer_ilots(cursor, lotissement_id: int, nom_projet: str, nombre: int, agen
         """, ilots)
 
         # Vérification immédiate après insertion
-        cursor.execute("""
-            SELECT id, nom_ilot, statut, description
-            FROM ilots
-            WHERE lotissement_id = %s
-        """, (lotissement_id,))
+        # cursor.execute("""
+        #     SELECT id, nom_ilot, statut, description
+        #     FROM ilots
+        #     WHERE lotissement_id = %s
+        # """, (lotissement_id,))
 
-        inseres = cursor.fetchall()
-        print(f"[DEBUG] Îlots insérés en base : {inseres}")
+        # inseres = cursor.fetchall()
+        # print(f"[DEBUG] Îlots insérés en base : {inseres}")
 
     except Exception as e:
         print(f"[ERREUR] Insertion îlots échouée : {e}")
@@ -485,6 +483,8 @@ def Creat_Vente(lot_id, client_id, prix_vente, date_vente, agence_id, code_vente
                         WHERE id=%s
                     """
                     curseur.execute(sql, (lot_id, client_id, prix_vente, date_vente, agence_id, vente_id))
+                    if vente_id is not None :
+                     return f"Vente Modifier avec success"
 
                     # Si le lot a changé, remettre l'ancien en Disponible
                     if ancien_lot_id and ancien_lot_id != lot_id:
@@ -514,6 +514,7 @@ def Creat_Vente(lot_id, client_id, prix_vente, date_vente, agence_id, code_vente
                     )
 
             conn.commit()
+            return f"Nouvelle vente Enregistré"
     except pymysql.MySQLError as e:
         print(f"Erreur MySQL : {e}")
 

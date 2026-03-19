@@ -224,7 +224,8 @@ def liste_lots(code_agence):
                    FROM `lots`
                    JOIN ilots ON lots.ilot_id=ilots.id
                    JOIN agences ON lots.agence_id=agences.id
-                   WHERE agences.id=%s 
+                   LEFT JOIN ventes ON ventes.lot_id=lots.id
+                   WHERE agences.id=%s AND ventes.lot_id IS NULL
                 """
                 cursor.execute(sql, (code_agence,))
                 return cursor.fetchall()
