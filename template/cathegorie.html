@@ -1,6 +1,6 @@
 {% extends 'index.html' %} {% block content %}
 <div id="attendance-content" class="content-section">
-  <div class="container-fluid ">
+  <div class="container-fluid">
     <div class="toast-container p-3 position-fixed top-0 end-0">
         {% with messages = get_flashed_messages(with_categories=true) %}
             {% for category, message in messages %}
@@ -19,7 +19,7 @@
       class="mb-4 text-center p-3 text-white rounded shadow-sm w-100"
       style="background-color: #0F6735;"
     >
-      Gestion des Localités
+      Gestion des Catégories
     </h2>
     <div class="card mb-2 border-0 shadow-sm">
       <div class="card-body">
@@ -32,28 +32,28 @@
             <label class="form-label"><i class="fas fa-filter me-1 fa-fw"></i>Statut</label>
             <select class="form-select">
               <option selected>Tous les statuts</option>
-              <option>Présent</option>
-              <option>Absent</option>
+              <option>Actif</option>
+              <option>Inactif</option>
             </select>
           </div>
           <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
-           <button class="btn w-auto" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#ajoutModal"><i class="fas fa-plus me-1 fa-fw"></i> Ajouter une Localité</button>
+           <button class="btn w-auto" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#ajoutModal"><i class="fas fa-plus me-1 fa-fw"></i> Ajouter une Catégorie</button>
           </div>
         </div>
       </div>
     </div>
     <div class="card border-0 shadow-sm">
       <div class="card-header" style="background-color: #0F6735; border: none;">
-        <h5 class="card-title mb-0 text-white"><i class="fas fa-map me-1 fa-fw"></i>Liste des Localité</h5>
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-tags me-1 fa-fw"></i>Liste des Catégories</h5>
       </div>
       <div class="card-body">
         <div class="table-responsive">
           <table class="table table-hover table-sm" id="Table">
-            <thead style="background-color: #f8f9fa;text-align: center;">
+            <thead style="background-color: #f8f9fa; text-align: center;">
               <tr>
-                <th><i class="fas fa-map me-1 fa-fw"></i>Ville</th>
-                <th><i class="fas fa-ruler-combined me-1 fa-fw"></i>Superficie Total</th>
-                <th><i class="fas fa-coins me-1 fa-fw"></i>Superficie Vendue</th>
+                <th><i class="fas fa-tag me-1 fa-fw"></i>Nom de la catégorie</th>
+                <th><i class="fas fa-box me-1 fa-fw"></i>Nombre de produits</th>
+                <th><i class="fas fa-chart-bar me-1 fa-fw"></i>Produits vendus</th>
                 <th><i class="fas fa-file-lines me-1 fa-fw"></i>Description</th>
                 <th><i class="fas fa-filter me-1 fa-fw"></i>Statut</th>
                 <th><i class="fas fa-cog me-2"></i>Actions</th>
@@ -68,7 +68,7 @@
                 <td>{{l.description}}</td>
                 <td><span class="badge bg-{{'success' if l.status=='Actif' else 'warning'}}"><i class="fas fa-check-circle me-1"></i>{{l.status}}</span></td>
                 <td>
-                  <a
+                  
                     href="#"
                     class="btn btn-sm btn-edit"
                     style="background-color: #3498db; color: white;"
@@ -81,7 +81,7 @@
                   >
                     <i class="fas fa-edit me-1"></i>Modifier
                   </a>
-                  <a
+                  
                     href=""
                     class="btn btn-sm btn-edit"
                     style="background-color: #e74c3c; color: white;"
@@ -103,6 +103,7 @@
     </div>
   </div>
 </div>
+
 <div
   class="modal fade"
   id="ajoutModal"
@@ -113,7 +114,7 @@
   <div class="modal-dialog">
     <div class="modal-content">
       <div class="modal-header" style="background-color: #0F6735; color: white; border: none;">
-        <h5 class="modal-title text-white" id="ajoutModal">Ajouter une Localité</h5>
+        <h5 class="modal-title text-white" id="ajoutModal">Ajouter une Catégorie</h5>
         <button
           type="button"
           class="btn-close"
@@ -135,12 +136,13 @@
               required
             />
           <div class="mb-3">
-            <label for="nom" class="form-label">Situation Geographique*</label>
+            <label for="ville" class="form-label">Nom de la catégorie*</label>
             <input
               type="text"
               class="form-control"
               id="ville"
               name="ville"
+              placeholder="Ex: Électronique, Vêtements..."
               required
             />
           </div>
@@ -151,20 +153,21 @@
               class="form-control"
               id="description"
               name="description"
+              placeholder="Décrivez la catégorie..."
               required
             />
           </div>
           <div class="mb-3">
-            <label for="role" class="form-label">Statut*</label>
+            <label for="status" class="form-label">Statut*</label>
             <select class="form-select" id="status" name="status">
-              <option value="">Sélectionner un status</option>
+              <option value="">Sélectionner un statut</option>
               <option value="Actif">Actif</option>
-              <option value="En Cours">En Cours</option>
+              <option value="Inactif">Inactif</option>
             </select>
           </div>
-          
+        </div>
         <div class="modal-footer" style="border-top: 1px solid #e9ecef;">
-          <button type="submit" class="btn" style="background-color: #0F6735; color: white;">Enregistrez</button>
+          <button type="submit" class="btn" style="background-color: #0F6735; color: white;">Enregistrer</button>
           <button
             type="button"
             class="btn"
@@ -178,14 +181,15 @@
     </div>
   </div>
 </div>
+
 <script src="/static/filtrePresence.js"></script>
 <script>
-  document.querySelectorAll(".btn-edit").forEach(button=>{
-    button.addEventListener("click",function(){
-      document.getElementById("id").value=this.dataset.id
-      document.getElementById("ville").value=this.dataset.ville
-      document.getElementById("status").value=this.dataset.status
-      document.getElementById("description").value=this.dataset.description
+  document.querySelectorAll(".btn-edit").forEach(button => {
+    button.addEventListener("click", function() {
+      document.getElementById("id").value = this.dataset.id
+      document.getElementById("ville").value = this.dataset.ville
+      document.getElementById("status").value = this.dataset.status
+      document.getElementById("description").value = this.dataset.description
     })
   })
 </script>

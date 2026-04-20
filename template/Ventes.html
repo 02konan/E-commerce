@@ -5,20 +5,33 @@
   <div id="toast-container"></div>
   <div class="container-fluid">
 
+    <div class="toast-container p-3 position-fixed top-0 end-0">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else 'danger' }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+              <div class="toast-body">{{ message }}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+
     <!-- Titre -->
     <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100"
         style="background-color: #0F6735;">
-      Gestion des Ventes
+      <i class="fas fa-chart-line me-2"></i>Gestion des Ventes
     </h2>
 
     <!-- Recherche + Filtre -->
-    <div class="card mb-4 border-0 shadow-sm">
+    <div class="card mb-2 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
 
-          <div class="col-md-4">
-            <label class="form-label">
-              <i class="fas fa-search me-2"></i>Recherche:
+          <div class="col-md-4 d-flex align-items-center gap-3 flex-wrap">
+            <label class="form-label mb-0">
+              <i class="fas fa-search me-1 fa-fw"></i>Recherche:
             </label>
             <input id="champrecherche"
                    type="text"
@@ -26,12 +39,12 @@
                    placeholder="Rechercher une vente...">
           </div>
 
-          <div class="col-md-4">
-            <label class="form-label">
-              <i class="fas fa-th me-2"></i>Îlot
+          <div class="col-md-4 d-flex align-items-center gap-3 flex-wrap">
+            <label class="form-label mb-0">
+              <i class="fas fa-tags me-1 fa-fw"></i>Catégorie
             </label>
             <select class="form-select" id="filtre-ilot">
-              <option value="">Tous</option>
+              <option value="">Toutes</option>
               {% for v in ventes %}
               <option value="{{ v.nom_ilot }}">{{ v.nom_ilot }}</option>
               {% endfor %}
@@ -43,8 +56,8 @@
                     style="background-color: #058f8f; color: white;"
                     data-bs-toggle="modal"
                     data-bs-target="#addVenteModal">
-              <i class="fas fa-shopping-cart me-2"></i>
-              Ajouter une Vente
+              <i class="fas fa-plus me-1 fa-fw"></i>
+              Enregistrer une Vente
             </button>
           </div>
 
@@ -54,10 +67,9 @@
 
     <!-- Table -->
     <div class="card border-0 shadow-sm">
-      <div class="card-header"
-           style="background-color: #0F6735; border: none;">
+      <div class="card-header" style="background-color: #0F6735; border: none;">
         <h5 class="card-title mb-0 text-white">
-          <i class="fas fa-shopping-cart me-2"></i>Liste des Ventes
+          <i class="fas fa-chart-line me-1 fa-fw"></i>Liste des Ventes
         </h5>
       </div>
 
@@ -66,30 +78,30 @@
           <table class="table table-hover table-sm text-center" id="Table">
             <thead style="background-color: #f8f9fa;">
               <tr>
-                <th>#CodeClient</th>
-                <th>Client</th>
-                <th>Référence Ilot</th>
-                <th>Référence Lot</th>
-                <th>Montant Prévu</th>
-                <th>Montant Vendu</th>
-                <th>Superficie</th>
-                <th>Date</th>
-                <th>Actions</th>
+                <th><i class="fas fa-id-badge me-1 fa-fw"></i>Code Client</th>
+                <th><i class="fas fa-user me-1 fa-fw"></i>Client</th>
+                <th><i class="fas fa-tags me-1 fa-fw"></i>Catégorie</th>
+                <th><i class="fas fa-box me-1 fa-fw"></i>Référence Produit</th>
+                <th><i class="fas fa-money-bill-wave me-1 fa-fw"></i>Prix catalogue</th>
+                <th><i class="fas fa-coins me-1 fa-fw"></i>Prix de vente</th>
+                <th><i class="fas fa-ruler-combined me-1 fa-fw"></i>Stock vendu</th>
+                <th><i class="fas fa-calendar-alt me-1 fa-fw"></i>Date</th>
+                <th><i class="fas fa-cog me-1 fa-fw"></i>Actions</th>
               </tr>
             </thead>
 
             <tbody>
               {% for v in ventes %}
               <tr>
-                <td><strong>{{ v.code_client }}</strong></td>
+                <td><code>{{ v.code_client }}</code></td>
                 <td>{{ v.client_prenom }} {{ v.client_nom }}</td>
                 <td>{{ v.nom_ilot }}</td>
-                <td>{{ v.lot_id }}</td>
+                <td><code>{{ v.lot_id }}</code></td>
                 <td>{{ v.prix_total }}</td>
                 <td>{{ v.prix_vente }}</td>
-                <td>{{ v.superficie }} m²</td>
+                <td>{{ v.superficie }}</td>
                 <td>{{ v.date_vente }}</td>
-                <td>
+                <td class="text-nowrap">
                   <button class="btn btn-sm btn-edit"
                           style="background-color: #3498db; color: white;"
                           data-bs-toggle="modal"
@@ -99,7 +111,11 @@
                           data-lot_id="{{ v.lot_id }}"
                           data-date="{{ v.date_vente }}"
                           data-montant="{{ v.prix_vente }}">
-                    <i class="fas fa-edit"></i>Modifier
+                    <i class="fas fa-edit me-1"></i>Modifier
+                  </button>
+                  <button class="btn btn-sm"
+                          style="background-color: #e74c3c; color: white;">
+                    <i class="fas fa-trash me-1"></i>Supprimer
                   </button>
                 </td>
               </tr>
@@ -108,6 +124,9 @@
 
           </table>
         </div>
+        <nav aria-label="Page navigation" class="mt-4">
+          <ul class="pagination justify-content-center"></ul>
+        </nav>
       </div>
     </div>
 
@@ -115,35 +134,33 @@
 </div>
 
 <!-- ================= AJOUT VENTE ================= -->
-
-<div class="modal fade" id="addVenteModal" tabindex="-1">
+<div class="modal fade" id="addVenteModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-
-      <div class="modal-header"
-           style="background-color: #0F6735; color: white;">
-        <h5 class="modal-title">Ajouter une nouvelle Vente</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-header" style="background-color: #0F6735; color: white; border: none;">
+        <h5 class="modal-title text-white">
+          <i class="fas fa-plus-circle me-2"></i>Enregistrer une nouvelle Vente
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form action="/Ventes" method="POST">
           <input type="hidden" name="vente_id">
+
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Client*</strong></label>
+              <label class="form-label"><strong>Client *</strong></label>
               <select name="client_id" class="form-select" required>
-                <option value="" required>--Selectioner--</option>
+                <option value="" disabled selected>-- Sélectionner un client --</option>
                 {% for c in clients %}
                 <option value="{{ c.id }}">{{ c.nom }} {{ c.Prenom }}</option>
                 {% endfor %}
               </select>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Lot*</strong></label>
+              <label class="form-label"><strong>Produit *</strong></label>
               <select name="lot_id" class="form-select" required>
-                <option value="" required>--Selectioner--</option>
+                <option value="" disabled selected>-- Sélectionner un produit --</option>
                 {% for l in lots %}
                 <option value="{{ l.id }}">{{ l.numero }}</option>
                 {% endfor %}
@@ -153,24 +170,23 @@
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Date*</strong></label>
+              <label class="form-label"><strong>Date de vente *</strong></label>
               <input type="date" name="date" class="form-control" required>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Montant*</strong></label>
-              <input type="number" step="0.01"
-                     name="montant"
-                     class="form-control"
-                     required>
+              <label class="form-label"><strong>Montant (FCFA) *</strong></label>
+              <input type="number" step="0.01" name="montant" class="form-control" required>
             </div>
           </div>
 
-          <button type="submit"
-                  class="btn"
-                  style="background-color: #0F6735; color: white;">
-            Enregistrer
-          </button>
+          <div class="modal-footer" style="border-top: 1px solid #e9ecef;">
+            <button type="submit" class="btn" style="background-color: #0F6735; color: white;">
+              <i class="fas fa-save me-1"></i>Enregistrer
+            </button>
+            <button type="button" class="btn" style="background-color: #95a5a6; color: white;" data-bs-dismiss="modal">
+              Fermer
+            </button>
+          </div>
 
         </form>
       </div>
@@ -179,35 +195,31 @@
 </div>
 
 <!-- ================= MODIFIER VENTE ================= -->
-
-<div class="modal fade" id="editVenteModal" tabindex="-1">
+<div class="modal fade" id="editVenteModal" tabindex="-1" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-
-      <div class="modal-header"
-           style="background-color: #0F6735; color: white;">
-        <h5 class="modal-title">Modifier la Vente</h5>
-        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+      <div class="modal-header" style="background-color: #0F6735; color: white; border: none;">
+        <h5 class="modal-title text-white">
+          <i class="fas fa-edit me-2"></i>Modifier la Vente
+        </h5>
+        <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form action="/Ventes" method="POST">
-
           <input type="hidden" name="vente_id" id="edit_vente_id">
 
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Client*</strong></label>
-              <select name="client_id" id="edit_client_id" class="form-select"required>
-                <option value="" required>--Selectioner--</option>
+              <label class="form-label"><strong>Client *</strong></label>
+              <select name="client_id" id="edit_client_id" class="form-select" required>
+                <option value="" disabled>-- Sélectionner un client --</option>
                 {% for c in clients %}
                 <option value="{{ c.id }}">{{ c.nom }} {{ c.Prenom }}</option>
                 {% endfor %}
               </select>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Lot*</strong></label>
+              <label class="form-label"><strong>Produit *</strong></label>
               <select name="lot_id" id="edit_lot_id" class="form-select" required>
                 {% for l in lots %}
                 <option value="{{ l.id }}">{{ l.numero }}</option>
@@ -215,28 +227,26 @@
               </select>
             </div>
           </div>
+
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Date*</strong></label>
-              <input type="date" name="date" id="edit_date" class="form-control"  required>
+              <label class="form-label"><strong>Date de vente *</strong></label>
+              <input type="date" name="date" id="edit_date" class="form-control" required>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Montant*</strong></label>
-              <input type="number"
-                     step="0.01"
-                     name="montant"
-                     id="edit_montant"
-                     class="form-control"
-                     required>
+              <label class="form-label"><strong>Montant (FCFA) *</strong></label>
+              <input type="number" step="0.01" name="montant" id="edit_montant" class="form-control" required>
             </div>
           </div>
 
-          <button type="submit"
-                  class="btn"
-                  style="background-color: #0F6735; color: white;">
-            Mettre à jour
-          </button>
+          <div class="modal-footer" style="border-top: 1px solid #e9ecef;">
+            <button type="submit" class="btn" style="background-color: #0F6735; color: white;">
+              <i class="fas fa-save me-1"></i>Mettre à jour
+            </button>
+            <button type="button" class="btn" style="background-color: #95a5a6; color: white;" data-bs-dismiss="modal">
+              Fermer
+            </button>
+          </div>
 
         </form>
       </div>
@@ -245,37 +255,31 @@
 </div>
 
 <!-- ================= JAVASCRIPT ================= -->
-
 <script>
 document.querySelectorAll(".btn-edit").forEach(button => {
-  button.addEventListener("click", function() {
-    document.getElementById("edit_vente_id").value = this.dataset.id;
+  button.addEventListener("click", function () {
+    document.getElementById("edit_vente_id").value  = this.dataset.id;
     document.getElementById("edit_client_id").value = this.dataset.client_id;
-    document.getElementById("edit_lot_id").value = this.dataset.lot_id;
-    document.getElementById("edit_date").value = this.dataset.date;
-    document.getElementById("edit_montant").value = this.dataset.montant;
+    document.getElementById("edit_lot_id").value    = this.dataset.lot_id;
+    document.getElementById("edit_date").value      = this.dataset.date;
+    document.getElementById("edit_montant").value   = this.dataset.montant;
   });
 });
 
-// Filtre Ilot
-document.getElementById('filtre-ilot').addEventListener('change', function() {
+document.getElementById('filtre-ilot').addEventListener('change', function () {
   const selected = this.value.toLowerCase();
   document.querySelectorAll('#Table tbody tr').forEach(row => {
     row.style.display =
       !selected || row.cells[2].textContent.toLowerCase().includes(selected)
-        ? ''
-        : 'none';
+        ? '' : 'none';
   });
 });
 
-// Recherche
-document.getElementById('champrecherche').addEventListener('keyup', function() {
+document.getElementById('champrecherche').addEventListener('keyup', function () {
   const value = this.value.toLowerCase();
   document.querySelectorAll('#Table tbody tr').forEach(row => {
     row.style.display =
-      row.textContent.toLowerCase().includes(value)
-        ? ''
-        : 'none';
+      row.textContent.toLowerCase().includes(value) ? '' : 'none';
   });
 });
 </script>

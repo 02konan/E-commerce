@@ -2,65 +2,93 @@
 <div id="employees-content" class="content-section">
   <div id="toast-container"></div>
   <div class="container-fluid">
-            <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100" style="background-color: #0F6735;">Gestion des Clients</h2>
-    <!-- Search and Filter -->
-    <div class="card mb-4 border-0 shadow-sm">
+
+    <div class="toast-container p-3 position-fixed top-0 end-0">
+      {% with messages = get_flashed_messages(with_categories=true) %}
+        {% for category, message in messages %}
+          <div class="toast align-items-center text-bg-{{ 'success' if category == 'success' else 'danger' }} border-0 mb-2" role="alert" aria-live="assertive" aria-atomic="true">
+            <div class="d-flex">
+              <div class="toast-body">{{ message }}</div>
+              <button type="button" class="btn-close btn-close-white me-2 m-auto" data-bs-dismiss="toast" aria-label="Close"></button>
+            </div>
+          </div>
+        {% endfor %}
+      {% endwith %}
+    </div>
+
+    <!-- Titre -->
+    <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100"
+        style="background-color: #0F6735;">
+      <i class="fas fa-users me-2"></i>Gestion des Clients
+    </h2>
+
+    <!-- Recherche + Bouton -->
+    <div class="card mb-2 border-0 shadow-sm">
       <div class="card-body">
         <div class="row g-3">
-          <div class="col-md-8">
-            <label class="form-label"><i class="fas fa-search me-2"></i>Recherche:</label>
+          <div class="col-md-8 d-flex align-items-center gap-3 flex-wrap">
+            <label class="form-label mb-0">
+              <i class="fas fa-search me-1 fa-fw"></i>Recherche:
+            </label>
             <input
               id="champrecherche"
               type="text"
               class="form-control"
-              placeholder="Rechercher un employé..."
+              placeholder="Rechercher un client..."
             />
           </div>
           <div class="col-md-4 d-flex justify-content-end align-items-end gap-2">
-           <button class="btn" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#addClientModal"><i class="fas fa-plus me-2"></i> Ajouter un Client</button>
-           <!-- <button class="btn" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#addEmployeeModal"><i class="fas fa-download me-2"></i>Exporter</button> -->
+            <button class="btn" style="background-color: #058f8f; color: white;"
+              data-bs-toggle="modal" data-bs-target="#addClientModal">
+              <i class="fas fa-plus me-1 fa-fw"></i>Ajouter un Client
+            </button>
           </div>
         </div>
       </div>
     </div>
-    <!-- Employees Table -->
+
+    <!-- Tableau -->
     <div class="card border-0 shadow-sm">
       <div class="card-header" style="background-color: #0F6735; border: none;">
-        <h5 class="card-title mb-0 text-white"><i class="fas fa-users me-2"></i>Liste des  Clients</h5>
+        <h5 class="card-title mb-0 text-white">
+          <i class="fas fa-users me-1 fa-fw"></i>Liste des Clients
+        </h5>
       </div>
       <div class="card-body">
         <div class="table-responsive">
           <table class="table table-hover table-sm" id="Table">
-            <thead style="background-color: #f8f9fa;">
+            <thead style="background-color: #f8f9fa; text-align: center;">
               <tr>
-                <th><i class="fas fa-id-card me-2"></i>Code</th>
-                <th><i class="fas fa-user me-2"></i>Nom&Prenom</th>
-                <th><i class="fas fa-envelope me-2"></i>Email</th>
-                <th><i class="fas fa-id-card me-2"></i>CNI</th>
-                <th><i class="fas fa-phone me-2"></i>Téléphone</th>
-                <th><i class="fas fa-local me-2"></i>Adresse</th>
-                <th><i class="fas fa-cog me-2"></i>Actions</th>
+                <th><i class="fas fa-id-badge me-1 fa-fw"></i>Code</th>
+                <th><i class="fas fa-user me-1 fa-fw"></i>Nom & Prénom</th>
+                <th><i class="fas fa-envelope me-1 fa-fw"></i>Email</th>
+                <th><i class="fas fa-id-card me-1 fa-fw"></i>CNI</th>
+                <th><i class="fas fa-phone me-1 fa-fw"></i>Téléphone</th>
+                <th><i class="fas fa-map-marker-alt me-1 fa-fw"></i>Adresse</th>
+                <th><i class="fas fa-cog me-1 fa-fw"></i>Actions</th>
               </tr>
             </thead>
-            <tbody>
+            <tbody style="text-align: center;">
               {% for item in valeurs %}
               <tr>
-                <td><code>{{item.Code}}</code></td>
+                <td><code>{{ item.Code }}</code></td>
                 <td>
-                  <div class="d-flex align-items-center">
-                    <div class="avatar me-2">
-                      <img
-                        src="static\images\icons8-life-cycle-96.png"
-                        alt="Employee"
-                      />
+                  <div class="d-flex align-items-center justify-content-center gap-2">
+                    <div style="
+                      width: 34px; height: 34px; border-radius: 50%;
+                      background-color: #e8f5e9;
+                      display: flex; align-items: center; justify-content: center;
+                      font-weight: 700; font-size: 13px; color: #0F6735;
+                      flex-shrink: 0;">
+                      {{ item.Nom[0]|upper }}{{ item.Prenom[0]|upper }}
                     </div>
-                    <div><strong>{{item.Nom}} {{item.Prenom}}</strong></div>
+                    <strong>{{ item.Nom }} {{ item.Prenom }}</strong>
                   </div>
                 </td>
-                <td>{{item.Email}}</td>
-                <td>{{item.CNI}}</td>
-                <td><code>{{item.telephone}}</code></td>
-                <td><code>{{item.adresse}}</code></td>
+                <td>{{ item.Email }}</td>
+                <td><code>{{ item.CNI }}</code></td>
+                <td><code>{{ item.telephone }}</code></td>
+                <td>{{ item.adresse }}</td>
                 <td class="text-nowrap">
                   <button
                     class="btn btn-sm btn-edit"
@@ -68,15 +96,19 @@
                     type="button"
                     data-bs-toggle="modal"
                     data-bs-target="#addClientModal"
-                    data-id="{{item.Code}}"
-                    data-nom="{{item.Nom}}"
-                    data-prenom="{{item.Prenom}}"
-                    data-email="{{item.Email}}"
-                    data-cni="{{item.CNI}}"
-                    data-telephone="{{item.telephone}}"
-                    data-adresse="{{item.adresse}}"
+                    data-id="{{ item.Code }}"
+                    data-nom="{{ item.Nom }}"
+                    data-prenom="{{ item.Prenom }}"
+                    data-email="{{ item.Email }}"
+                    data-cni="{{ item.CNI }}"
+                    data-telephone="{{ item.telephone }}"
+                    data-adresse="{{ item.adresse }}"
                   >
-                    <i class="fas fa-edit me-1"></i> Modifier
+                    <i class="fas fa-edit me-1"></i>Modifier
+                  </button>
+                  <button class="btn btn-sm"
+                    style="background-color: #e74c3c; color: white;">
+                    <i class="fas fa-trash me-1"></i>Supprimer
                   </button>
                 </td>
               </tr>
@@ -84,135 +116,103 @@
             </tbody>
           </table>
         </div>
-        <!-- Pagination -->
         <nav aria-label="Page navigation" class="mt-4">
           <ul class="pagination justify-content-center"></ul>
         </nav>
       </div>
     </div>
+
   </div>
 </div>
-<div
-  class="modal fade"
-  id="addClientModal"
-  tabindex="-1"
-  aria-labelledby="addClientModalLabel"
-  aria-hidden="true"
->
+
+<!-- ── Modal : Ajouter / Modifier Client ── -->
+<div class="modal fade" id="addClientModal" tabindex="-1"
+     aria-labelledby="addClientModalLabel" aria-hidden="true">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-      <div class="modal-header" style="background-color: #0F6735; color: white;">
+      <div class="modal-header" style="background-color: #0F6735; color: white; border: none;">
         <h5 class="modal-title text-white" id="addClientModalLabel">
-          Ajouter un nouveau Client
+          <i class="fas fa-user-plus me-2"></i>Ajouter un nouveau Client
         </h5>
-        <button
-          type="button"
-          class="btn-close"
-          data-bs-dismiss="modal"
-          aria-label="Close"
-        ></button>
+        <button type="button" class="btn-close btn-close-white"
+                data-bs-dismiss="modal" aria-label="Close"></button>
       </div>
       <div class="modal-body">
         <form action="/Client" method="POST" enctype="multipart/form-data">
+
           <div class="row mb-3">
             <div class="col-md-6">
-              <label for="employeeId" class="form-label"><strong>Nom*</strong></label>
-              <input
-                type="text"
-                class="form-control"
-                name="Nom"
-                id="nom"
-                required
-              />
+              <label class="form-label"><strong>Nom *</strong></label>
+              <input type="text" class="form-control" name="Nom" id="nom" required />
             </div>
             <div class="col-md-6">
-              <label for="department" class="form-label"><strong>Prenom*</strong></label>
-              <input
-                type="text"
-                class="form-control"
-                name="Prenom"
-                id="prenom"
-                required
-              />
+              <label class="form-label"><strong>Prénom *</strong></label>
+              <input type="text" class="form-control" name="Prenom" id="prenom" required />
             </div>
           </div>
+
           <div class="row mb-3">
             <div class="col-md-6">
-              <label for="email" class="form-label"><strong>Email*</strong></label>
+              <label class="form-label"><strong>Email *</strong></label>
               <input type="email" class="form-control" name="email" id="email" required />
             </div>
             <div class="col-md-6">
-              <label for="phone" class="form-label"><strong>Téléphone*</strong></label>
-              <input type="tel" class="form-control" name="telephone" id="telephone" />
+              <label class="form-label"><strong>Téléphone *</strong></label>
+              <input type="tel" class="form-control" name="telephone" id="telephone"
+                     placeholder="Ex: 07 00 00 00 00" />
             </div>
           </div>
+
           <div class="row mb-3">
             <div class="col-md-4">
-              <label for="Adresse" class="form-label"><strong>Adresse*</strong></label>
-              <input
-                type="text"
-                class="form-control"
-                name="Adresse"
-                id="adresse"
-                required
-              />
+              <label class="form-label"><strong>Adresse *</strong></label>
+              <input type="text" class="form-control" name="Adresse" id="adresse" required />
             </div>
             <div class="col-md-4">
-              <label for="position" class="form-label"><strong>Date*</strong></label>
+              <label class="form-label"><strong>Date d'inscription *</strong></label>
               <input type="date" class="form-control" name="Date" id="Date" />
             </div>
             <div class="col-md-4">
-              <label for="position" class="form-label"><strong>Numero CNI*</strong></label>
+              <label class="form-label"><strong>Numéro CNI *</strong></label>
               <input type="text" class="form-control" name="cni" id="cni" />
             </div>
           </div>
-          <!-- <div class="row mb-3">
-            <div class="col-md-12">
-              <label for="phone" class="form-label"><strong>Copie de la CNI*</strong></label>
-              <input type="file" class="form-control" name="copie_cni" id="copie_cni" />
-            </div>
-          </div> -->
-          <input type="submit" value="Enregistrer" class="btn" style="background-color: #0F6735; color: white;" />
-          <input
-            type="reset"
-            value="Annuler"
-            class="btn" 
-            style="background-color: #95a5a6; color: white;"
-            data-bs-dismiss="modal"
-          />
+
+          <div class="modal-footer" style="border-top: 1px solid #e9ecef;">
+            <button type="submit" class="btn" style="background-color: #0F6735; color: white;">
+              <i class="fas fa-save me-1"></i>Enregistrer
+            </button>
+            <button type="reset" class="btn" style="background-color: #95a5a6; color: white;"
+                    data-bs-dismiss="modal">
+              Fermer
+            </button>
+          </div>
+
         </form>
       </div>
     </div>
   </div>
 </div>
+
 <script src="{{ url_for('static', filename='pagination.js') }}"></script>
 <script>
-  
-
-  // Search functionality
-  document.getElementById('champrecherche').addEventListener('keyup', function() {
+  document.getElementById('champrecherche').addEventListener('keyup', function () {
     const searchTerm = this.value.toLowerCase();
-    const table = document.getElementById('Table');
-    const rows = table.querySelectorAll('tbody tr');
-    
-    rows.forEach(row => {
-      const text = row.textContent.toLowerCase();
-      row.style.display = text.includes(searchTerm) ? '' : 'none';
+    document.querySelectorAll('#Table tbody tr').forEach(row => {
+      row.style.display = row.textContent.toLowerCase().includes(searchTerm) ? '' : 'none';
     });
   });
 
-  
-  document.querySelectorAll(".btn-edit").forEach(button=>{
-    button.addEventListener("click",function(){
-      document.getElementById("nom").value=this.dataset.nom
-      document.getElementById("prenom").value=this.dataset.prenom
-      document.getElementById("email").value=this.dataset.email
-      document.getElementById("cni").value=this.dataset.cni
-      document.getElementById("adresse").value=this.dataset.adresse
-      document.getElementById("telephone").value=this.dataset.telephone
-      document.getElementById("Date").value=this.dataset.Date
-     
-    })
-  })
+  document.querySelectorAll(".btn-edit").forEach(button => {
+    button.addEventListener("click", function () {
+      document.getElementById("nom").value       = this.dataset.nom;
+      document.getElementById("prenom").value    = this.dataset.prenom;
+      document.getElementById("email").value     = this.dataset.email;
+      document.getElementById("cni").value       = this.dataset.cni;
+      document.getElementById("adresse").value   = this.dataset.adresse;
+      document.getElementById("telephone").value = this.dataset.telephone;
+      document.getElementById("Date").value      = this.dataset.date;
+    });
+  });
 </script>
 {% endblock %}

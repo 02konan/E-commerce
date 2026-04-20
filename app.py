@@ -182,12 +182,16 @@ def api_realestate_dashboard():
     except Exception as e:
         return jsonify({"success": False, "error": str(e)}), 500
 
-@app.route("/historique")
-def Page_Historique():
-    return render_template('historique.html', active_page='historique')
+@app.route("/Commande")
+def Page_Commande():
+    return render_template('commande.html', active_page='Commande')
+
+@app.route("/Details")
+def Page_Details():
+    return render_template('recapitulatif.html', active_page='Details')
 
 # Gestion Foncier
-@app.route('/Localité')
+@app.route('/Cathegorie')
 @login_required
 def Page_localité():
     data=liste_localite(session['agences'])
@@ -205,9 +209,9 @@ def Page_localité():
             }
         table.append(information)
         
-    return render_template('Localité.html', localite=table, active_page='Localité')
+    return render_template('cathegorie.html', localite=table, active_page='cathegorie')
 
-@app.route('/Localité',methods=['POST'])
+@app.route('/cathegorie',methods=['POST'])
 @login_required
 def enregistrement_localite():
     if request.method:
@@ -224,9 +228,9 @@ def enregistrement_localite():
     
     return redirect(url_for('Page_localité'))
 
-@app.route('/lots')
+@app.route('/Produits')
 @login_required
-def Page_lots():
+def Page_Produits():
     ilots_data = liste_ilots(session['agences'])
     lots_data = liste_lots(session['agences'])
     idlot=read_idlot(session['agences'])
@@ -268,7 +272,7 @@ def Page_lots():
         })
 
 
-    return render_template('lots.html', active_page='lots',lots=lots_table, ilots=ilots_table,clients=table_idclient)
+    return render_template('produits.html', active_page='produits',lots=lots_table, ilots=ilots_table,clients=table_idclient)
 
 @app.route('/lots', methods=['POST'])
 @login_required
@@ -284,7 +288,7 @@ def enregistrement_lots():
             flash(str(result), "danger")
         else:
             flash("Lot enregistré avec succès.", "success")
-    return redirect(url_for('Page_lots'))
+    return redirect(url_for('Page_Produits'))
 
 @app.route('/upload_document_lot', methods=['POST'])
 def upload_document_lot():
@@ -453,7 +457,6 @@ def upload_document():
 
     nom_fichier = code_doc + '_' + secure_filename(file.filename)
 
-    # ✅ Lit et encode le fichier en Base64
     file_bytes = file.read()
     fichier_data = base64.b64encode(file_bytes).decode('utf-8')
     fichier_mimetype = file.content_type
@@ -606,6 +609,7 @@ def imprimer_rapport(nom):
         mimetype=doc['fichier_mimetype'],
         as_attachment=False
     )
+
 @app.route('/suppression/<nom>', methods=['DELETE'])
 def supprimer_rapport(nom):
     chemin = os.path.join('uploads', nom)

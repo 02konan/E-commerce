@@ -100,6 +100,7 @@ from programme.base_donnee import connexion
 #     except pymysql.MySQLError as e:
 #         print("Erreur lors de la lecture des données sql :", e)
 #         return (0, 0, 0,0, 0, 0, 0,0, [], [])
+
 def read_document(code_agence):
     try:
         with connexion() as conn:
@@ -134,6 +135,7 @@ def read_document(code_agence):
     except Exception as e:
         print("Erreur :", e)
         return []
+
 def liste_lotis(code_agence):
     try:
         with connexion() as conn:

@@ -80,15 +80,15 @@ body {
 }
 
 .sidebar-header {
-    padding: 15px;
+    padding: 5px;
     display: flex;
-    /* background-color: white; */
+    background-color: white;
     align-items: center;
     border-bottom: 1px solid rgba(255, 255, 255, 0.1);
 }
 
 .sidebar-header i {
-    font-size: 24px;
+    font-size: 20px;
     margin-right: 10px;
 }
 
@@ -100,7 +100,7 @@ body {
 
 .sidebar-menu li {
     padding: 8px 15px;
-    font-size: 1.2rem;
+    font-size: 1.1rem;
     cursor: pointer;
     transition: all 0.3s;
     display: flex;
@@ -296,7 +296,7 @@ body {
     background: transparent;
     border: none;
     color: inherit;
-    font-size: 1.1rem;
+    font-size: 1rem;
     cursor: pointer;
     margin-left: auto;
     padding: 4px 8px;

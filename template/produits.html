@@ -18,8 +18,9 @@
     </div>
     
     <h2 class="mb-4 text-center p-3 text-white rounded shadow-sm w-100" style="background-color: #0F6735;">
-      <i class="fas fa-cube me-2"></i>Gestion des Lots
+      <i class="fas fa-box-open me-2"></i>Gestion des Produits
     </h2>
+
     <!-- Search and Filter -->
     <div class="card mb-4 border-0 shadow-sm">
       <div class="card-body">
@@ -30,68 +31,63 @@
               id="champrecherche"
               type="text"
               class="form-control"
-              placeholder="Rechercher par nom lot, ilot..."
+              placeholder="Rechercher par nom produit, catégorie..."
             />
           </div>
           <div class="col-md-3">
-            <label class="form-label"><i class="fas fa-th me-2"></i>Îlot</label>
+            <label class="form-label"><i class="fas fa-tags me-2"></i>Catégorie</label>
             <select class="form-select" id="filtre-ilot">
-              <option value="">Tous</option>
+              <option value="">Toutes</option>
               {% for ilot in ilots %}
-                  <option value="{{ ilot['nom_ilot'] }}">{{ ilot['nom_ilot'] }}</option>
-                {% endfor %}
+                <option value="{{ ilot['nom_ilot'] }}">{{ ilot['nom_ilot'] }}</option>
+              {% endfor %}
             </select>
           </div>
           <div class="col-md-3 d-flex justify-content-end align-items-end gap-2">
             <button class="btn" style="background-color: #058f8f; color: white;" data-bs-toggle="modal" data-bs-target="#addLotModal">
-              <i class="fas fa-plus me-2"></i>Ajouter Lot
+              <i class="fas fa-plus me-2"></i>Ajouter un Produit
             </button>
           </div>
         </div>
       </div>
     </div>
-    <!-- Lots Table -->
+
+    <!-- Products Table -->
     <div class="card border-0 shadow-sm">
       <div class="card-header" style="background-color: #0F6735; border: none;">
-        <h5 class="card-title mb-0 text-white"><i class="fas fa-cube me-2"></i>Liste des Lots</h5>
+        <h5 class="card-title mb-0 text-white"><i class="fas fa-box-open me-2"></i>Liste des Produits</h5>
       </div>
       <div class="card-body">
         <div class="table-responsive">
           <table class="table table-hover table-sm" id="Table">
             <thead style="background-color: #f8f9fa;">
               <tr>
-                <th><i class="fas fa-th me-2"></i>Îlot</th>
-                <th><i class="fas fa-hashtag me-2"></i>Nom Lot</th>
-                <th><i class="fas fa-expand me-2"></i>Superficie (m²)</th>
-                <th><i class="fas fa-money-bill-wave me-2"></i>Prix (FCFA)</th>
+                <th><i class="fas fa-tags me-2"></i>Catégorie</th>
+                <th><i class="fas fa-box me-2"></i>Référence produit</th>
+                <th><i class="fas fa-ruler-combined me-2"></i>Stock disponible</th>
+                <th><i class="fas fa-money-bill-wave me-2"></i>Prix unitaire (FCFA)</th>
                 <th><i class="fas fa-filter me-1 fa-fw"></i>Statut</th>
                 <th style="text-align: center;"><i class="fas fa-cog me-2"></i>Actions</th>
               </tr>
             </thead>
             <tbody>
-                  {% for lot in lots %}
-                  <tr>
-                    <td>{{ lot.nom_ilot|default('N/A') }}</td>
-                    <td><code>{{ lot.numero_lot|default('N/A') }}</code></td>
-                    <td>{{ lot.superficie|default(0) }}</td>
-                    <td>{{ lot.prix|default(0) }}</td>
-                    <td><span class="badge bg-{{'success' if lot.statut=='Disponible' else 'primary' if lot.statut=='Réservé' else 'danger'}}"><i class="fas fa-{{'check-circle' if lot.statut=='Disponible' else 'clock' if lot.statut == 'Reservé' else 'times-circle'}} me-1"></i>{{lot.statut}}</span></td>
-                    <td style="text-align: center;" class="text-nowrap">
-                    <!-- {% if lot.statut=='Disponible' or lot.statut=='Réservé' %}
-                    <button class="btn btn-sm btn-edit" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#editLotModal" data-id="{{ lot.id }}" data-ilot="{{ lot.nom_ilot }}" data-superficie="{{ lot.superficie }}" data-statut="{{ lot.statut }}" data-prix="{{ lot.prix }}" ><i class="fas fa-edit me-1"></i>Modifier</button>
-                    {% endif %}
-                    {% if lot.statut=='Vendu' or lot.statut=='Disponible' or lot.statut=='Réservé' %}
-                    <button class="btn btn-sm btn-documents" style="background-color: #e74c3c; color: white;" data-id="{{ lot.id }}"><i class="fas fa-file-alt me-1"></i>Documents</button>
-                    {% endif %}
-                    {% if lot.statut=='Vendu' or lot.statut=='Réservé' %}
-                    <button class="btn btn-sm btn-traitement" style="background-color: #04999b; color: white;" data-id="{{ lot.id }}"><i class="fas fa-file-alt me-1"></i>Traité...</button>
-                    {% endif %} -->
-                    <button class="btn btn-sm btn-edit" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#editLotModal" data-id="{{ lot.id }}" data-ilot="{{ lot.nom_ilot }}" data-superficie="{{ lot.superficie }}" data-statut="{{ lot.statut }}" data-prix="{{ lot.prix }}" ><i class="fas fa-edit me-1"></i>Modifier</button>
-                    <button class="btn btn-sm btn-documents" style="background-color: #e74c3c; color: white;" data-id="{{ lot.id }}"><i class="fas fa-file-alt me-1"></i>Documents</button>
-                    <!-- <button class="btn btn-sm btn-traitement" style="background-color: #04999b; color: white;" data-id="{{ lot.id }}"><i class="fas fa-file-alt me-1"></i>Traité...</button> -->
-                    </td>
-                  </tr>
-                  {% endfor %}
+              {% for lot in lots %}
+              <tr>
+                <td>{{ lot.nom_ilot|default('N/A') }}</td>
+                <td><code>{{ lot.numero_lot|default('N/A') }}</code></td>
+                <td>{{ lot.superficie|default(0) }}</td>
+                <td>{{ lot.prix|default(0) }}</td>
+                <td><span class="badge bg-{{'success' if lot.statut=='Disponible' else 'primary' if lot.statut=='Réservé' else 'danger'}}"><i class="fas fa-{{'check-circle' if lot.statut=='Disponible' else 'clock' if lot.statut == 'Reservé' else 'times-circle'}} me-1"></i>{{lot.statut}}</span></td>
+                <td style="text-align: center;" class="text-nowrap">
+                  <button class="btn btn-sm btn-edit" style="background-color: #3498db; color: white;" data-bs-toggle="modal" data-bs-target="#editLotModal" data-id="{{ lot.id }}" data-ilot="{{ lot.nom_ilot }}" data-superficie="{{ lot.superficie }}" data-statut="{{ lot.statut }}" data-prix="{{ lot.prix }}">
+                    <i class="fas fa-edit me-1"></i>Modifier
+                  </button>
+                  <button class="btn btn-sm btn-documents" style="background-color: #e74c3c; color: white;" data-id="{{ lot.id }}">
+                    <i class="fas fa-file-alt me-1"></i>Documents
+                  </button>
+                </td>
+              </tr>
+              {% endfor %}
             </tbody>
           </table>
         </div>
@@ -100,22 +96,21 @@
   </div>
 </div>
 
-<!-- ajout -->
+<!-- Modal Ajouter Produit -->
 <div class="modal fade" id="addLotModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header" style="background-color: #0F6735; color: white;">
         <h5 class="modal-title">
-          <i class="fas fa-plus-circle me-2"></i>Ajouter un nouveau Lot
+          <i class="fas fa-plus-circle me-2"></i>Ajouter un nouveau Produit
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form action="/lots" method="POST">
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Îlot*</strong></label>
+              <label class="form-label"><strong>Catégorie*</strong></label>
               <select class="form-select" name="id_ilot" required>
                 <option value="" disabled selected>-- Sélectionner --</option>
                 {% for ilot in ilots %}
@@ -123,29 +118,25 @@
                 {% endfor %}
               </select>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Superficie*</strong></label>
+              <label class="form-label"><strong>Stock disponible*</strong></label>
               <input type="text" class="form-control" name="superficie" maxlength="6" required>
             </div>
           </div>
-
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Statut</strong></label>
               <select class="form-select" name="statut">
                 <option value="Disponible">Disponible</option>
-                <option value="Réservé">Réservé</option>
-                <option value="Vendu">Vendu</option>
+                <option value="Réservé">En rupture</option>
+                <option value="Vendu">Épuisé</option>
               </select>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Prix*</strong></label>
+              <label class="form-label"><strong>Prix unitaire*</strong></label>
               <input type="number" class="form-control" name="prix" required>
             </div>
           </div>
-
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
               <i class="fas fa-times me-1"></i>Annuler
@@ -154,24 +145,20 @@
               <i class="fas fa-save me-1"></i>Enregistrer
             </button>
           </div>
-
         </form>
       </div>
     </div>
   </div>
 </div>
 
-<!-- ================= Traitement VENTE ================= -->
+<!-- Modal Traitement Commande -->
 <div class="modal fade" id="addTraitementModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
-
-      <div class="modal-header"
-           style="background-color: #0F6735; color: white;">
-        <h5 class="modal-title">Traiter une nouvelle Vente</h5>
+      <div class="modal-header" style="background-color: #0F6735; color: white;">
+        <h5 class="modal-title">Traiter une nouvelle Commande</h5>
         <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form action="/Ventes" method="POST">
           <input type="text" name="lot_id" id="traitement_lot_id">
@@ -179,7 +166,7 @@
             <div class="col-md-12">
               <label class="form-label"><strong>Client*</strong></label>
               <select name="client_id" class="form-select" required>
-                <option value="" required>--Selectioner--</option>
+                <option value="" required>-- Sélectionner --</option>
                 {% for c in clients %}
                 <option value="{{ c.id }}">{{ c.nom }} {{ c.Prenom }}</option>
                 {% endfor %}
@@ -188,74 +175,60 @@
           </div>
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Date*</strong></label>
+              <label class="form-label"><strong>Date de commande*</strong></label>
               <input type="date" name="date" class="form-control" required>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Montant*</strong></label>
-              <input type="number" step="0.01"
-                     name="montant"
-                     class="form-control"
-                     required>
+              <label class="form-label"><strong>Montant total*</strong></label>
+              <input type="number" step="0.01" name="montant" class="form-control" required>
             </div>
           </div>
-
-          <button type="submit"
-                  class="btn"
-                  style="background-color: #0F6735; color: white;">
+          <button type="submit" class="btn" style="background-color: #0F6735; color: white;">
             Enregistrer
           </button>
-
         </form>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Modidifier -->
+<!-- Modal Modifier Produit -->
 <div class="modal fade" id="editLotModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header" style="background-color: #0F6735; color: white;">
         <h5 class="modal-title">
-          <i class="fas fa-edit me-2"></i>Modifier le Lot
+          <i class="fas fa-edit me-2"></i>Modifier le Produit
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form action="/lots" method="POST">
           <input type="hidden" name="id_lot" id="edit_id_lot">
-
           <div class="row mb-3">
             <div class="col-md-6">
-              <label class="form-label"><strong>Îlot*</strong></label>
+              <label class="form-label"><strong>Catégorie*</strong></label>
               <input type="text" class="form-control" name="id_ilot" id="edit_code_ilot" disabled>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Superficie*</strong></label>
+              <label class="form-label"><strong>Stock disponible*</strong></label>
               <input type="number" class="form-control" name="superficie" id="edit_superficie" maxlength="4" required>
             </div>
           </div>
-
           <div class="row mb-3">
             <div class="col-md-6">
               <label class="form-label"><strong>Statut</strong></label>
               <select class="form-select" name="statut" id="edit_statut" required>
                 <option value="Disponible">Disponible</option>
-                <option value="Réservé">Réservé</option>
-                <option value="Vendu">Vendu</option>
+                <option value="Réservé">En rupture</option>
+                <option value="Vendu">Épuisé</option>
               </select>
             </div>
-
             <div class="col-md-6">
-              <label class="form-label"><strong>Prix*</strong></label>
+              <label class="form-label"><strong>Prix unitaire*</strong></label>
               <input type="number" class="form-control" name="prix" id="edit_prix" required>
             </div>
           </div>
-
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
               <i class="fas fa-times me-1"></i>Annuler
@@ -264,42 +237,37 @@
               <i class="fas fa-save me-1"></i>Modifier
             </button>
           </div>
-
         </form>
       </div>
     </div>
   </div>
 </div>
 
-<!-- Document -->
- <div class="modal fade" id="documentLotModal" tabindex="-1">
+<!-- Modal Document Produit -->
+<div class="modal fade" id="documentLotModal" tabindex="-1">
   <div class="modal-dialog modal-lg">
     <div class="modal-content">
       <div class="modal-header" style="background-color: #0F6735; color: white;">
         <h5 class="modal-title">
-          <i class="fas fa-file-alt me-2"></i>Ajouter un document
+          <i class="fas fa-file-alt me-2"></i>Ajouter un document produit
         </h5>
         <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal"></button>
       </div>
-
       <div class="modal-body">
         <form action="/upload_document_lot" method="POST" enctype="multipart/form-data">
           <input type="hidden" name="lot_id" id="document_lot_id">
-
           <div class="row mb-3">
             <div class="col-md-12">
-              <label class="form-label"><strong>Type document*</strong></label>
-              <input type="text" class="form-control" name="nom_document" required>
+              <label class="form-label"><strong>Type de document*</strong></label>
+              <input type="text" class="form-control" name="nom_document" placeholder="Ex: Fiche technique, Image produit..." required>
             </div>
           </div>
-
           <div class="row mb-3">
             <div class="col-md-12">
               <label class="form-label"><strong>Fichier*</strong></label>
               <input type="file" class="form-control" name="fichier_document" required>
             </div>
           </div>
-
           <div class="modal-footer">
             <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">
               <i class="fas fa-times me-1"></i>Annuler
@@ -308,7 +276,6 @@
               <i class="fas fa-save me-1"></i>Ajouter
             </button>
           </div>
-
         </form>
       </div>
     </div>
@@ -316,13 +283,10 @@
 </div>
 
 <script>
-  
-  // Filter table by ilot
   document.getElementById('filtre-ilot').addEventListener('change', function() {
     const selectedIlot = this.value;
     const table = document.getElementById('Table');
     const rows = table.querySelectorAll('tbody tr');
-    
     rows.forEach(row => {
       if (!selectedIlot || row.cells[0].textContent.includes(selectedIlot)) {
         row.style.display = '';
@@ -332,46 +296,41 @@
     });
   });
 
-  // Search functionality
   document.getElementById('champrecherche').addEventListener('keyup', function() {
     const searchTerm = this.value.toLowerCase();
     const table = document.getElementById('Table');
     const rows = table.querySelectorAll('tbody tr');
-    
     rows.forEach(row => {
       const text = row.textContent.toLowerCase();
       row.style.display = text.includes(searchTerm) ? '' : 'none';
     });
   });
 
-  // Remplir formulaire modification
-document.querySelectorAll(".btn-edit").forEach(button => {
-  button.addEventListener("click", function () {
-    document.getElementById("edit_id_lot").value = this.dataset.id;
-    document.getElementById("edit_code_ilot").value = this.dataset.ilot;
-    document.getElementById("edit_superficie").value = this.dataset.superficie;
-    document.getElementById("edit_statut").value = this.dataset.statut;
-    document.getElementById("edit_prix").value = this.dataset.prix;
+  document.querySelectorAll(".btn-edit").forEach(button => {
+    button.addEventListener("click", function () {
+      document.getElementById("edit_id_lot").value = this.dataset.id;
+      document.getElementById("edit_code_ilot").value = this.dataset.ilot;
+      document.getElementById("edit_superficie").value = this.dataset.superficie;
+      document.getElementById("edit_statut").value = this.dataset.statut;
+      document.getElementById("edit_prix").value = this.dataset.prix;
+    });
   });
-});
 
-// Ouvrir modal document
-document.querySelectorAll(".btn-documents").forEach(button => {
-  button.addEventListener("click", function () {
-    document.getElementById("document_lot_id").value = this.dataset.id;
-    var myModal = new bootstrap.Modal(document.getElementById('documentLotModal'));
-    myModal.show();
+  document.querySelectorAll(".btn-documents").forEach(button => {
+    button.addEventListener("click", function () {
+      document.getElementById("document_lot_id").value = this.dataset.id;
+      var myModal = new bootstrap.Modal(document.getElementById('documentLotModal'));
+      myModal.show();
+    });
   });
-});
 
-// Ouvrir modal traitement
-document.querySelectorAll(".btn-traitement").forEach(button => {
-  button.addEventListener("click", function () {
-    document.getElementById("traitement_lot_id").value = this.dataset.id;
-    var myModal = new bootstrap.Modal(document.getElementById('addTraitementModal'));
-    myModal.show();
+  document.querySelectorAll(".btn-traitement").forEach(button => {
+    button.addEventListener("click", function () {
+      document.getElementById("traitement_lot_id").value = this.dataset.id;
+      var myModal = new bootstrap.Modal(document.getElementById('addTraitementModal'));
+      myModal.show();
+    });
   });
-});
 </script>
 
 {% endblock %}
